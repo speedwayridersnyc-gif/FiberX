@@ -21,7 +21,8 @@ import { Paint } from "./Paint";
 import { Minefield } from "./Minefield";
 import { PalaceEscape } from "../games/PalaceEscape";
 import { usePalaceSecrets } from "../games/PalaceEscapePage";
-import { SCREEN_H, SCREEN_W } from "./screenScale";
+import { SCREEN_H, SCREEN_W as BASE_W } from "./screenScale";
+import { useWide } from "../hw/useWide";
 
 type Power = "off" | "booting" | "on";
 type Disk = "out" | "inserting" | "in" | "ejecting";
@@ -40,6 +41,8 @@ function useDoubleTap() {
 }
 
 function ClassicInner() {
+  const wide = useWide();
+  const SCREEN_W = Math.round((BASE_W * wide) / 2) * 2;
   const { unlock, found, catalog } = useSecrets();
   const palaceSecrets = usePalaceSecrets();
   const [power, setPower] = useState<Power>("off");
@@ -194,7 +197,7 @@ function ClassicInner() {
                   <button className={`dicon trash ${selected === "trash" ? "sel" : ""}`} onClick={() => { setSelected("trash"); tap("trash", () => openApp("trash")); }}><PixelIcon name="trash" /><span>Trash</span></button>
                 </div>
                 {wins.map((w) => (
-                  <ClassicWindow key={w.id} win={w} focused={focus === w.id} onFocus={() => focusWin(w.id)} onClose={() => closeWin(w.id)}
+                  <ClassicWindow key={w.id} win={w} bounds={{ w: SCREEN_W, h: SCREEN_H }} focused={focus === w.id} onFocus={() => focusWin(w.id)} onClose={() => closeWin(w.id)}
                     onMove={(x, y) => setWins((ws) => ws.map((q) => (q.id === w.id ? { ...q, x, y } : q)))}>
                     {renderApp(w)}
                   </ClassicWindow>

@@ -1,0 +1,28 @@
+import { makeCatalog, s } from "./shared";
+export const G3_SECRETS = makeCatalog("silicon-gumdrop", [
+  s("g3-boot", "Hello Again", "Start up the iMac.", "System"),
+  s("g3-flavor", "Yum", "Change the colour of the case.", "Flavours"),
+  s("g3-all-flavors", "The Whole Bag", "Try all six flavours.", "Flavours"),
+  s("g3-cd", "Slot Loading", "Feed the Museum CD into the slot.", "Desktop"),
+  s("g3-game", "CD-ROM Gaming", "Start a game from the Museum CD.", "Games"),
+  s("g3-write-save", "SimpleText, Simple Save", "Save a document in SimpleText.", "SimpleText"),
+  s("g3-write-print", "Hard Copy", "Print from SimpleText.", "SimpleText"),
+  s("g3-write-style", "Think Different Fonts", "Format text in SimpleText.", "SimpleText"),
+  s("g3-paint", "Millions of Colours", "Paint with three different colours.", "Paint"),
+  s("g3-mine", "Field Marshal", "Win a game of Minefield.", "Games"),
+  s("g3-trash", "Taking Out the Trash", "Empty the Trash.", "Desktop"),
+  s("g3-about", "About This Computer", "Read about this exhibit from the menu.", "System"),
+  s("g3-windows", "Window Shopping", "Have four windows open at once.", "Desktop"),
+  s("g3-sleep", "Sweet Dreams", "Put the iMac to sleep and wake it.", "System"),
+  s("g3-strip", "Control Strip", "Tuck the control strip away and pull it back out.", "Desktop"),
+  s("g3-puck", "Hockey Puck", "Spin the round mouse until it faces the wrong way.", "Hardware"),
+  s("g3-restart", "Restart", "Restart from the Special menu.", "System"),
+  s("g3-nofloppy", "Where Does the Floppy Go?", "Look for the floppy drive.", "Hardware"),
+  s("bricks-score", "Brick Breaker", "Score 500 points in Bricks.", "Bricks"),
+  s("bricks-clear", "Clean Sweep", "Clear a whole wall in Bricks.", "Bricks"),
+  s("snake-10", "Long Snake", "Eat ten pellets in Snake.", "Snake"),
+], [
+  s("g3-usb", "Universal Serial Bus", "Plug something into a USB port.", "Hardware"),
+  s("g3-modem", "56K", "Go online.", "Internet"),
+  s("g3-bomb", "Sorry, a System Error Occurred", "Meet the bomb.", "System"),
+]);

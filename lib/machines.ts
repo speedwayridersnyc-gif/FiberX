@@ -28,12 +28,14 @@ export const MACHINES: MachineInfo[] = [
     blurb: "A keyboard-shaped computer with chiptune soul and a bouncing checkered ball.", palette: { body: "#e6e1d3", accent: "#c0472f", screen: "#2b4c9b" } },
   { id: "silicon-95", name: "Windows 95", subtitle: "32-bit desktop on a beige tower", year: "1995", maker: "Microsoft", status: "playable", art: "win95",
     blurb: "Start buttons, teal wallpapers and the sound of a dial-up modem.", palette: { body: "#cfcabb", accent: "#008080", screen: "#008080" } },
+  { id: "silicon-98", name: "Windows 98", subtitle: "Web-era desktop with dial-up", year: "1998", maker: "Microsoft", status: "playable", art: "win95",
+    blurb: "Quick Launch, cloud wallpaper and a modem that screams before every web page.", palette: { body: "#cfcabb", accent: "#2f6fc4", screen: "#5a95dc" } },
+  { id: "silicon-gumdrop", name: "iMac G3", subtitle: "Translucent all-in-one", year: "1998", maker: "Apple", status: "playable", art: "gumdrop",
+    blurb: "Candy-colored translucent plastic, a slot for CDs, no floppy drive and a famously round mouse.", palette: { body: "#2aa3a8", accent: "#bfe8ea", screen: "#1d3a5c" } },
   { id: "silicon-meadow", name: "Windows XP", subtitle: "Rolling-hills desktop", year: "2001", maker: "Microsoft", status: "coming-soon", art: "winxp",
     blurb: "Glossy blue taskbars over a green, green hill.", palette: { body: "#2b2f36", accent: "#2f6fd6", screen: "#5aa0e6" } },
   { id: "silicon-blackbook", name: "ThinkPad 700C", subtitle: "Black business laptop", year: "1992", maker: "IBM", status: "coming-soon", art: "laptop-black",
     blurb: "A matte black slab with a little red pointing stick.", palette: { body: "#1c1d20", accent: "#d0342c", screen: "#20324a" } },
-  { id: "silicon-gumdrop", name: "iMac G3", subtitle: "Translucent all-in-one", year: "1998", maker: "Apple", status: "coming-soon", art: "gumdrop",
-    blurb: "Candy-colored translucent plastic and a famously round mouse.", palette: { body: "#2aa3a8", accent: "#bfe8ea", screen: "#1d3a5c" } },
   { id: "silicon-clamshell", name: "iBook G3", subtitle: "Clamshell portable", year: "1999", maker: "Apple", status: "coming-soon", art: "clamshell",
     blurb: "A rubbery clamshell with a carrying handle built in.", palette: { body: "#f08a24", accent: "#f3efe6", screen: "#2a4a7a" } },
   { id: "silicon-alloy", name: "PowerBook G4", subtitle: "Titanium pro laptop", year: "2001", maker: "Apple", status: "coming-soon", art: "laptop-metal",
@@ -47,5 +49,5 @@ export function getMachine(id: string) {
 /** Old exhibit slugs (pre-rename) → current slugs; kept only so old links and saved progress keep working. */
 export const LEGACY_SLUGS: Record<string, string> = {
   "macintosh": "silicon-classic", "commodore-64": "silicon-64", "atari-800": "silicon-800", "ibm-pc": "silicon-pc", "amiga-500": "silicon-500",
-  "windows-95": "silicon-95", "windows-xp": "silicon-meadow", "thinkpad": "silicon-blackbook", "imac-g3": "silicon-gumdrop", "ibook-g3": "silicon-clamshell", "powerbook-g4": "silicon-alloy",
+  "windows-95": "silicon-95", "windows-98": "silicon-98", "windows-xp": "silicon-meadow", "thinkpad": "silicon-blackbook", "imac-g3": "silicon-gumdrop", "ibook-g3": "silicon-clamshell", "powerbook-g4": "silicon-alloy",
 };

@@ -2,6 +2,9 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { SecretsProvider, useSecrets } from "@/lib/secrets/SecretsProvider";
 import { W95_SECRETS } from "@/lib/secrets/win95";
+import { W98_SECRETS } from "@/lib/secrets/win98";
+import { W98Browser } from "./W98Browser";
+import { useWide } from "../hw/useWide";
 import { subscribeKeys } from "@/lib/keybus";
 import { ExhibitShell } from "../ExhibitShell";
 import { ScaledScreen } from "../ScaledScreen";
@@ -22,8 +25,12 @@ import { W95Cmd } from "./W95Cmd";
 import { Editor } from "../editor/Editor";
 import type { DosProgram } from "@/lib/dos";
 
-const SW = 640, SH = 480, TASK = 28;
-type App = "writepad" | "notepad" | "paint" | "mine" | "cmd" | "jungle" | "palace" | "bricks" | "snake" | "paddle" | "siege" | "mycomp" | "drivea" | "drivec" | "recycle" | "msg" | "run" | "readme" | "clock";
+const SH = 480, TASK = 28;
+interface Variant { id: string; ver: string; os: string; is98: boolean; title: string; subtitle: string; year: string; monitor: string; tower: string; mem: string }
+const V95: Variant = { id: "silicon-95", ver: "95", os: "Silicon 95", is98: false, title: "Windows 95", subtitle: "Microsoft 32-bit desktop · 1995", year: "1995 · 90s-class tower", monitor: 'SILICON 15" SVGA', tower: "SILICON 586", mem: "16384K" };
+const V98: Variant = { id: "silicon-98", ver: "98", os: "Silicon 98", is98: true, title: "Windows 98", subtitle: "Microsoft web-era desktop · 1998", year: "1998 · Internet-ready tower", monitor: 'SILICON 17" XGA', tower: "SILICON PII-350", mem: "65536K" };
+const WALLPAPERS: [string, string][] = [["clouds", "Clouds"], ["teal", "Plain teal"], ["tiles", "Tiles"], ["forest", "Forest"], ["space", "Space"]];
+type App = "writepad" | "notepad" | "paint" | "mine" | "cmd" | "jungle" | "palace" | "bricks" | "snake" | "paddle" | "siege" | "mycomp" | "drivea" | "drivec" | "recycle" | "msg" | "run" | "readme" | "clock" | "browser" | "display";
 interface Win { id: number; app: App; title: string; x: number; y: number; z: number; min: boolean; data?: string }
 const META: Record<App, { title: string; icon: string; w?: number }> = {
   notepad: { title: "Untitled - Notepad", icon: "📝" }, writepad: { title: "Document - WritePad", icon: "📄" }, paint: { title: "untitled - Paint", icon: "🎨" }, mine: { title: "Minefield", icon: "💣" },
@@ -31,6 +38,7 @@ const META: Record<App, { title: string; icon: string; w?: number }> = {
   bricks: { title: "Bricks", icon: "🧱" }, snake: { title: "Snake", icon: "🐍" }, paddle: { title: "Paddle", icon: "🏓" }, siege: { title: "Lunar Siege", icon: "🌙" }, mycomp: { title: "My Computer", icon: "🖥" },
   drivea: { title: "3½ Floppy (A:)", icon: "💾" }, drivec: { title: "(C:)", icon: "🗄" }, recycle: { title: "Recycle Bin", icon: "🗑" },
   msg: { title: "Error", icon: "⚠" }, run: { title: "Run", icon: "▶" }, readme: { title: "README.TXT - Notepad", icon: "📝" }, clock: { title: "Date/Time Properties", icon: "🕓" },
+  browser: { title: "Silicon Hall Home Page - Hall Navigator", icon: "🌐" }, display: { title: "Display Properties", icon: "🖼" },
 };
 const GAME_APPS: App[] = ["jungle", "palace", "bricks", "snake", "paddle", "siege"];
 
@@ -43,7 +51,7 @@ function Icon({ glyph, label, onOpen, small }: { glyph: string; label: string; o
   );
 }
 
-function W95Window({ win, focused, onFocus, onClose, onMin, onMove, children }: { win: Win; focused: boolean; onFocus: () => void; onClose: () => void; onMin: () => void; onMove: (x: number, y: number) => void; children: React.ReactNode }) {
+function W95Window({ win, sw: SW, focused, onFocus, onClose, onMin, onMove, children }: { win: Win; sw: number; focused: boolean; onFocus: () => void; onClose: () => void; onMin: () => void; onMove: (x: number, y: number) => void; children: React.ReactNode }) {
   const scale = useScreenScale();
   const drag = useRef<{ sx: number; sy: number; x: number; y: number } | null>(null);
   return (
@@ -63,8 +71,12 @@ function W95Window({ win, focused, onFocus, onClose, onMin, onMove, children }: 
   );
 }
 
-function Inner() {
+function Inner({ v }: { v: Variant }) {
   const { unlock } = useSecrets();
+  const wide = useWide();
+  const SW = Math.round((640 * wide) / 2) * 2;
+  const [wallpaper, setWallpaper] = useState(v.is98 ? "clouds" : "teal");
+  const [pipes, setPipes] = useState(false);
   const [power, setPower] = useState(false);
   const [phase, setPhase] = useState<"off" | "bios" | "splash" | "desktop" | "closing" | "safe">("off");
   const [wins, setWins] = useState<Win[]>([]);
@@ -91,7 +103,7 @@ function Inner() {
       if (existing) { zTop.current++; setFocus(existing.id); return ws.map((w) => (w.id === existing.id ? { ...w, min: false, z: zTop.current } : w)); }
       const id = nid.current++; zTop.current++;
       const n = ws.length;
-      const nw: Win = { id, app, title: title ?? META[app].title, x: app === "msg" ? 200 : 96 + (n % 6) * 24, y: app === "msg" ? 160 : 12 + (n % 6) * 20, z: zTop.current, min: false, data };
+      const nw: Win = { id, app, title: title ?? META[app].title, x: app === "msg" ? Math.round(SW / 2) - 120 : 96 + (n % 6) * 24, y: app === "msg" ? 160 : 12 + (n % 6) * 20, z: zTop.current, min: false, data };
       setFocus(id);
       const next = [...ws, nw];
       if (next.length >= 5) unlock("w95-multitask");
@@ -100,7 +112,8 @@ function Inner() {
     if (app === "cmd") unlock("w95-cmd");
     if (app === "recycle") unlock("w95-recycle");
     if (app === "clock") unlock("w95-clock");
-  }, [unlock]);
+    if (app === "browser") unlock("w98-browser");
+  }, [unlock, SW]);
   const retitle = (id: number, t: string) => setWins((ws) => ws.map((w) => (w.id === id && w.title !== t ? { ...w, title: t } : w)));
   const close = (id: number) => setWins((ws) => ws.filter((w) => w.id !== id));
   const minimize = (id: number) => { minimized.current.add(id); setWins((ws) => ws.map((w) => (w.id === id ? { ...w, min: true } : w))); setFocus(null); };
@@ -149,9 +162,9 @@ function Inner() {
   const body = (w: Win) => {
     const f = focus === w.id && phase === "desktop";
     switch (w.app) {
-      case "notepad": return <Editor theme="notepad" disk="silicon-95" focused={f} logMode file={w.data ?? null} width={380} height={230} onTitle={(t) => retitle(w.id, t)} unlock={(k) => unlock(k === "log" ? "w95-log" : k === "type" ? "w95-notepad" : `w95-notepad-${k}`)} />;
-      case "writepad": return <Editor theme="win" disk="silicon-95" focused={f} width={440} height={270} onTitle={(t) => retitle(w.id, t)} unlock={(k) => unlock(`w95-writepad-${k}`)} />;
-      case "readme": return <Editor theme="notepad" disk="silicon-95" focused={f} initialText={w.data} width={380} height={200} />;
+      case "notepad": return <Editor theme="notepad" disk={v.id} focused={f} logMode file={w.data ?? null} width={380} height={230} onTitle={(t) => retitle(w.id, t)} unlock={(k) => unlock(k === "log" ? "w95-log" : k === "type" ? "w95-notepad" : `w95-notepad-${k}`)} />;
+      case "writepad": return <Editor theme="win" disk={v.id} focused={f} width={440} height={270} onTitle={(t) => retitle(w.id, t)} unlock={(k) => unlock(`w95-writepad-${k}`)} />;
+      case "readme": return <Editor theme="notepad" disk={v.id} focused={f} initialText={w.data} width={380} height={200} />;
       case "paint": return <div className="w95-paintwrap"><Paint width={360} height={220} theme="win" palette={["#ffffff", "#000000", "#808080", "#c0c0c0", "#800000", "#ff0000", "#808000", "#ffff00", "#008000", "#00ff00", "#008080", "#00ffff", "#000080", "#0000ff", "#800080", "#ff00ff"]} onPaint={(i) => { if (i.color !== undefined) { colors.current.add(i.color); if (colors.current.size >= 3) unlock("w95-paint"); } }} /></div>;
       case "mine": return <div className="w95-minewrap"><Minefield onEvent={(e) => e === "win" && unlock("w95-mine")} /></div>;
       case "cmd": return <W95Cmd focused={f} unlock={unlock} hasFloppy={() => floppyRef.current} launch={launchDos} onEdit={(file) => open("notepad", file)} onExit={() => close(w.id)} />;
@@ -169,7 +182,9 @@ function Inner() {
       case "recycle": return <div className="w95-folder w95-sunken w95-empty">The Recycle Bin is empty.<br /><small>(Someone already threw out the floppy labels.)</small></div>;
       case "clock": return <div className="w95-clockdlg"><div className="w95-bigclock">{new Date().toLocaleTimeString("en-US")}</div><div>{new Date().toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}</div><button className="w95-btn" onClick={() => close(w.id)}>OK</button></div>;
       case "msg": return <div className="w95-msg"><span className="w95-msg-icon">✖</span><div className="w95-msg-text">{(w.data ?? "").split("\n").map((l, i) => <div key={i}>{l || "\u00a0"}</div>)}</div><button className="w95-btn" onClick={() => close(w.id)}>OK</button></div>;
-      case "run": return <div className="w95-run"><p>Type the name of a program, folder, or document, and Silicon 95 will open it for you.</p><label>Open: <input className="w95-input" value={runText} onChange={(e) => setRunText(e.target.value)} onKeyDown={(e) => e.key === "Enter" && doRun()} autoFocus placeholder="notepad" /></label><div className="w95-row"><button className="w95-btn" onClick={doRun}>OK</button><button className="w95-btn" onClick={() => close(w.id)}>Cancel</button></div></div>;
+      case "browser": return <W98Browser unlock={unlock} />;
+      case "display": return <div className="w98-display"><div className={`w98-preview w95-desk wp-${wallpaper}`} /><div className="w98-wplist w95-sunken">{WALLPAPERS.map(([id, label]) => <button key={id} className={wallpaper === id ? "sel" : ""} onClick={() => { setWallpaper(id); if (id !== "clouds") unlock("w98-wallpaper"); }}>{label}</button>)}</div><div className="w95-row"><button className="w95-btn" onClick={() => { setPipes(true); unlock("w98-pipes"); }}>Preview Pipes screen saver</button><button className="w95-btn" onClick={() => close(w.id)}>OK</button></div></div>;
+      case "run": return <div className="w95-run"><p>Type the name of a program, folder, or document, and {v.os} will open it for you.</p><label>Open: <input className="w95-input" value={runText} onChange={(e) => setRunText(e.target.value)} onKeyDown={(e) => e.key === "Enter" && doRun()} autoFocus placeholder="notepad" /></label><div className="w95-row"><button className="w95-btn" onClick={doRun}>OK</button><button className="w95-btn" onClick={() => close(w.id)}>Cancel</button></div></div>;
     }
   };
   const colors = useRef(new Set<number>());
@@ -181,12 +196,12 @@ function Inner() {
   const screen = (
     <ScaledScreen w={SW} h={SH} className="w95-screen">
       {phase === "off" && <div className="screen-off" />}
-      {phase === "bios" && <div className="w95-bios">SILICON HALL BIOS v4.51PG<br />Memory Test : 16384K OK<br /><br />Detecting IDE Primary Master ... SH-HD 850<br />Detecting Floppy A: ... 1.44M<br /><br />Starting Silicon 95...</div>}
-      {phase === "splash" && <div className="w95-splash"><div className="w95-splash-mark"><MuseumMark size={96} /></div><div className="w95-splash-title">Silicon<span>95</span></div><div className="w95-splash-bar" /></div>}
+      {phase === "bios" && <div className="w95-bios">SILICON HALL BIOS v4.51PG<br />Memory Test : {v.mem} OK<br /><br />Detecting IDE Primary Master ... SH-HD 850<br />Detecting Floppy A: ... 1.44M<br /><br />Starting {v.os}...</div>}
+      {phase === "splash" && <div className="w95-splash"><div className="w95-splash-mark"><MuseumMark size={96} /></div><div className="w95-splash-title">Silicon<span>{v.ver}</span></div><div className="w95-splash-bar" /></div>}
       {phase === "closing" && <div className="w95-splash closing"><div className="w95-splash-mark"><MuseumMark size={80} /></div><div className="w95-splash-sub">Please wait while your computer shuts down.</div></div>}
       {phase === "safe" && <div className="w95-safe">It&apos;s now safe to turn off<br />your computer.</div>}
       {phase === "desktop" && (
-        <div className="w95-desk" onPointerDown={(e) => { if (e.target === e.currentTarget) { setStart(false); setFocus(null); } }}>
+        <div className={`w95-desk wp-${wallpaper}`} onPointerDown={(e) => { if (e.target === e.currentTarget) { setStart(false); setFocus(null); } }}>
           <div className="w95-desk-icons">
             <Icon glyph="🖥" label="My Computer" onOpen={() => open("mycomp")} />
             <Icon glyph="🗑" label="Recycle Bin" onOpen={() => open("recycle")} />
@@ -195,27 +210,29 @@ function Inner() {
             <Icon glyph="▪" label="Command Prompt" onOpen={() => open("cmd")} />
             <Icon glyph="🌴" label="Jungle Run" onOpen={() => open("jungle")} />
             <Icon glyph="🏰" label="Palace Escape" onOpen={() => open("palace")} />
+            {v.is98 && <Icon glyph="🌐" label="Hall Navigator" onOpen={() => open("browser")} />}
           </div>
+          {pipes && <button className="w98-pipes" aria-label="Screen saver. Tap to stop." onClick={() => setPipes(false)}>{Array.from({ length: 14 }, (_, i) => <i key={i} style={{ ["--i" as string]: i }} />)}</button>}
           {wins.map((w) => (
-            <W95Window key={w.id} win={w} focused={focus === w.id} onFocus={() => focus !== w.id && raise(w.id)} onClose={() => close(w.id)} onMin={() => minimize(w.id)} onMove={(x, y) => setWins((ws) => ws.map((v) => (v.id === w.id ? { ...v, x, y } : v)))}>
+            <W95Window key={w.id} win={w} sw={SW} focused={focus === w.id} onFocus={() => focus !== w.id && raise(w.id)} onClose={() => close(w.id)} onMin={() => minimize(w.id)} onMove={(x, y) => setWins((ws) => ws.map((v) => (v.id === w.id ? { ...v, x, y } : v)))}>
               {body(w)}
             </W95Window>
           ))}
           {shutdownDlg && (
             <div className="w95-modal"><div className="w95-win focused" style={{ position: "relative" }}>
-              <div className="w95-title"><span className="w95-title-text">Shut Down Silicon 95</span></div>
+              <div className="w95-title"><span className="w95-title-text">Shut Down {v.os}</span></div>
               <div className="w95-body w95-shutdlg"><MuseumMark size={40} /><div><p>Are you sure you want to:</p><label><input type="radio" defaultChecked readOnly /> Shut down the computer?</label><div className="w95-row"><button className="w95-btn" onClick={shutDown}>Yes</button><button className="w95-btn" onClick={() => setShutdownDlg(false)}>No</button></div></div></div>
             </div></div>
           )}
           {start && (
             <div className="w95-start-menu">
-              <div className="w95-start-side"><span>Silicon<b>95</b></span></div>
+              <div className="w95-start-side"><span>Silicon<b>{v.ver}</b></span></div>
               <div className="w95-start-items">
                 {startItem("Programs", "📂", () => setSub(sub === "programs" ? "" : "programs"), true, () => setSub("programs"))}
                 {startItem("Documents", "📄", () => open("notepad"), false, () => setSub(""))}
-                {startItem("Settings", "⚙", () => open("clock"), false, () => setSub(""))}
+                {startItem("Settings", "⚙", () => open(v.is98 ? "display" : "clock"), false, () => setSub(""))}
                 {startItem("Find", "🔍", () => errorBox("Find is closed for restoration."), false, () => setSub(""))}
-                {startItem("Help", "❓", () => open("readme", "SILICON 95 HELP\n\n- Double-click icons to open them.\n- Click a taskbar button to minimise or restore.\n- Start > Programs > Games has Jungle Run and Palace Escape.\n- Start > Run… accepts notepad, pbrush, command, minefld, jungle, palace, bricks, snake, siege.\n- There are 50 secrets on this machine.", "Help"), false, () => setSub(""))}
+                {startItem("Help", "❓", () => open("readme", v.os.toUpperCase() + " HELP\n\n- Double-click icons to open them.\n- Click a taskbar button to minimise or restore.\n- Start > Programs > Games has Jungle Run and Palace Escape.\n- Start > Run… accepts notepad, pbrush, command, minefld, jungle, palace, bricks, snake, siege.\n- There are 50 secrets on this machine.", "Help"), false, () => setSub(""))}
                 {startItem("Run…", "▶", () => open("run"), false, () => setSub(""))}
                 <div className="w95-sep" />
                 {startItem("Shut Down…", "⏻", () => { setStart(false); setShutdownDlg(true); }, false, () => setSub(""))}
@@ -226,6 +243,7 @@ function Inner() {
                   {startItem("Games", "📂", () => setSub("games"), true)}
                   {startItem("Command Prompt", "▪", () => open("cmd"))}
                   {startItem("Silicon Explorer", "🖥", () => open("mycomp"))}
+                  {v.is98 && startItem("Hall Navigator", "🌐", () => open("browser"))}
                   {sub === "accessories" && <div className="w95-submenu nested">{startItem("WritePad", "📄", () => open("writepad"))}{startItem("Notepad", "📝", () => open("notepad"))}{startItem("Paint", "🎨", () => open("paint"))}{startItem("Clock", "🕓", () => open("clock"))}</div>}
                   {sub === "games" && <div className="w95-submenu nested" style={{ top: 22 }}>{startItem("Minefield", "💣", () => open("mine"))}{startItem("Jungle Run", "🌴", () => open("jungle"))}{startItem("Palace Escape", "🏰", () => open("palace"))}{startItem("Bricks", "🧱", () => open("bricks"))}{startItem("Snake", "🐍", () => open("snake"))}{startItem("Paddle", "🏓", () => open("paddle"))}{startItem("Lunar Siege", "🌙", () => open("siege"))}</div>}
                 </div>
@@ -234,6 +252,7 @@ function Inner() {
           )}
           <div className="w95-taskbar">
             <button className={`w95-startbtn ${start ? "down" : ""}`} onClick={() => { setStart((s) => { if (!s) unlock("w95-start"); return !s; }); setSub(""); }}><MuseumMark size={16} /> <b>Start</b></button>
+            {v.is98 && <div className="w98-quick"><button title="Show Desktop" aria-label="Show Desktop" onClick={() => { setWins((ws) => ws.map((w) => ({ ...w, min: true }))); setFocus(null); unlock("w98-showdesk"); }}>🗔</button><button title="Hall Navigator" aria-label="Hall Navigator" onClick={() => { open("browser"); unlock("w98-quick"); }}>🌐</button><button title="Notepad" aria-label="Notepad" onClick={() => { open("notepad"); unlock("w98-quick"); }}>📝</button></div>}
             <div className="w95-tasks">
               {wins.filter((w) => w.app !== "msg").map((w) => <button key={w.id} className={`w95-task ${focus === w.id && !w.min ? "down" : ""}`} onClick={() => taskClick(w)}><span>{META[w.app].icon}</span> {w.title}</button>)}
             </div>
@@ -247,11 +266,11 @@ function Inner() {
   const machine = (
     <div className="rig rig-w95" style={{ position: "relative" }}>
       <div className="w95-mini-tower" title="Tower (moved aside on small screens)"><span className="bay" /><span className="bay" /><span className={`led green ${power ? "on" : ""}`} /><span className={`led ${anim ? "on" : ""}`} /></div>
-      <div className="rig-monitor w95-monitor"><CRT material="beige" variant="monitor" on={power} glow="#7fd0d0" label="SILICON 15&quot; SVGA">{screen}</CRT></div>
+      <div className="rig-monitor w95-monitor"><CRT material="beige" variant="monitor" on={power} glow="#7fd0d0" label={v.monitor}>{screen}</CRT></div>
       <div className="w95-tower mat-beige"><div className="case plastic w95-tower-body">
         <div className="tower-bay"><div className="drive-525 cdrom"><div className="slot" /><span className="latch" /></div></div>
         <div className="tower-bay"><div className="drive-35"><div className="slot"><div className={`media-anim ${anim} media-floppy35`} /></div><button className="latch" aria-label="Eject floppy" onClick={insert} /><span className={`led ${anim ? "on" : ""}`} /></div></div>
-        <div className="tower-mid"><span className="case-label">SILICON 586</span><span className={`led green ${power ? "on" : ""}`} /><span className={`led ${phase === "bios" || phase === "splash" ? "on blink" : ""}`} /></div>
+        <div className="tower-mid"><span className="case-label">{v.tower}</span><span className={`led green ${power ? "on" : ""}`} /><span className={`led ${phase === "bios" || phase === "splash" ? "on blink" : ""}`} /></div>
         <button className={`tower-power ${power ? "on" : ""}`} aria-label="Power" onClick={() => (power ? powerOff() : powerOn())} />
         <div className="vent tower-vent" />
       </div></div>
@@ -277,8 +296,9 @@ function Inner() {
   return (
     <>
       <KeyBridge enabled={power} />
-      <ExhibitShell aspect={1.45} title="Windows 95" subtitle="Microsoft 32-bit desktop · 1995" year="1995 · 90s-class tower" theme="silicon-95" machine={machine} controls={controls} keyboard={keyboard} wide />
+      <ExhibitShell aspect={1.45} title={v.title} subtitle={v.subtitle} year={v.year} theme={v.is98 ? "silicon-95 w98" : "silicon-95"} machine={machine} controls={controls} keyboard={keyboard} wide />
     </>
   );
 }
-export function W95Exhibit() { return <SecretsProvider catalog={W95_SECRETS}><Inner /></SecretsProvider>; }
+export function W95Exhibit() { return <SecretsProvider catalog={W95_SECRETS}><Inner v={V95} /></SecretsProvider>; }
+export function W98Exhibit() { return <SecretsProvider catalog={W98_SECRETS}><Inner v={V98} /></SecretsProvider>; }

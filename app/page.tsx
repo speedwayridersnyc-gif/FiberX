@@ -19,7 +19,7 @@ export default function Home() {
           </div>
         </div>
         <p className="hall-lede">
-          Eleven machines, one hall. Six are switched on and playable. Switch them on, poke around, and uncover the secrets each exhibit is hiding.
+          Twelve machines, one hall. Eight are switched on and playable. Switch them on, poke around, and uncover the secrets each exhibit is hiding.
           No ads, no accounts — just old computers, lovingly re-imagined.
         </p>
       </header>

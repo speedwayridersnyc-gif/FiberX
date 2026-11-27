@@ -8,7 +8,8 @@ import { S500Exhibit } from "@/components/s500/S500Exhibit";
 import { C64Exhibit } from "@/components/machines/C64Exhibit";
 import { S800Exhibit } from "@/components/machines/S800Exhibit";
 import { PCExhibit } from "@/components/machines/PCExhibit";
-import { W95Exhibit } from "@/components/win95/W95Exhibit";
+import { W95Exhibit, W98Exhibit } from "@/components/win95/W95Exhibit";
+import { G3Exhibit } from "@/components/g3/G3Exhibit";
 
 export function generateStaticParams() { return [...MACHINES.map((m) => ({ id: m.id })), ...Object.keys(LEGACY_SLUGS).map((id) => ({ id }))]; }
 export const dynamicParams = false;
@@ -24,6 +25,8 @@ export default async function MachinePage({ params }: { params: Promise<{ id: st
   if (m.id === "silicon-800") return <S800Exhibit />;
   if (m.id === "silicon-pc") return <PCExhibit />;
   if (m.id === "silicon-95") return <W95Exhibit />;
+  if (m.id === "silicon-98") return <W98Exhibit />;
+  if (m.id === "silicon-gumdrop") return <G3Exhibit />;
   return (
     <main className="hall soon-page">
       <BackToHall />

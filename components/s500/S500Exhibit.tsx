@@ -1,4 +1,5 @@
 "use client";
+import { useWide } from "../hw/useWide";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { SecretsProvider, useSecrets } from "@/lib/secrets/SecretsProvider";
 import { S500_SECRETS } from "@/lib/secrets/s500";
@@ -20,7 +21,7 @@ import { BallDemo } from "./BallDemo";
 import { Brickwork } from "./Brickwork";
 import { S500Icon } from "./S500Icons";
 
-const SW = 640, SH = 400;
+const SH = 400;
 type Phase = "off" | "rom" | "loading" | "desk";
 const PROGRAMS = new Set(["ed", "shell", "paint", "ball", "brick", "palace", "jungle", "paddle"]);
 const TITLES: Record<string, string> = { ed: "Ed", paddle: "Paddle", benchtop: "Benchtop", ram: "RAM Disk", shell: "Shell", paint: "Pixel Parade", ball: "Checker Ball", brick: "Brickwork", readme: "Read Me", palace: "Palace Escape", jungle: "Jungle Run", about: "About" };
@@ -61,6 +62,8 @@ function useDoubleTap() {
 }
 
 function S500Inner() {
+  const wide = useWide();
+  const SW = Math.round((640 * wide) / 2) * 2;
   const { unlock, catalog, found } = useSecrets();
   const [phase, setPhase] = useState<Phase>("off");
   const [diskIn, setDiskIn] = useState(false);
