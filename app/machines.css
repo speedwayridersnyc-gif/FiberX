@@ -539,3 +539,10 @@
 /* Widened picture tubes: gentle corners so the corners of the desktop (Start button, clock, menus) stay visible and tappable. */
 .exhibit-page[data-layout="dual"] .crt-glass { border-radius: 14px / 16px; }
 .exhibit-page[data-layout="dual"] .crt-bezel { padding: 1.1%; }
+
+/* Widened screens: bigger desktop icons (the whole desktop is already drawn larger). */
+.w95-desk.is-wide .w95-desk-icons { zoom: 1.3; }
+.g3-desk.is-wide .g3-desk-icons { zoom: 1.25; gap: 6px; top: 24px; }
+.g3-desk.is-wide .g3-menubar, .g3-desk.is-wide .g3-strip { zoom: 1.15; }
+.exhibit-page[data-layout="dual"] .classic-screen .desk-icons, .exhibit-page[data-layout="dual"] .bench .desk-icons { zoom: 1.35; }
+.exhibit-page[data-layout="dual"] .classic-screen .menubar { zoom: 1.25; }

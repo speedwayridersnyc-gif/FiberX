@@ -19,7 +19,7 @@ import { SNAKE_C64 } from "../games/Snake";
 import { Editor } from "../editor/Editor";
 import { useWide } from "../hw/useWide";
 
-const SH = 480, BAR = 20;
+const BAR = 20;
 const FLAVORS: { id: string; name: string; c: string; desk: string }[] = [
   { id: "bondi", name: "Bondi Blue", c: "#1f9aa6", desk: "#3f8f9a" },
   { id: "strawberry", name: "Strawberry", c: "#e0355a", desk: "#b8506a" },
@@ -34,7 +34,7 @@ interface Win { id: number; app: App; title: string; x: number; y: number; z: nu
 const TITLES: Record<string, string> = { hd: "Hall HD", cd: "Museum CD", trash: "Trash", text: "untitled", paint: "Paint", mine: "Minefield", flavors: "Flavours", about: "About This Computer", note: "Note" };
 const PALETTE = ["#ffffff", "#000000", "#888888", "#dd0000", "#ff7a00", "#ffd800", "#1fb000", "#00a0a8", "#0044dd", "#7a2fd0", "#e040a0", "#8a5a2a"];
 
-function G3Window({ win, sw, focused, onFocus, onClose, onMove, children }: { win: Win; sw: number; focused: boolean; onFocus: () => void; onClose: () => void; onMove: (x: number, y: number) => void; children: React.ReactNode }) {
+function G3Window({ win, sw, sh: SH, focused, onFocus, onClose, onMove, children }: { win: Win; sw: number; sh: number; focused: boolean; onFocus: () => void; onClose: () => void; onMove: (x: number, y: number) => void; children: React.ReactNode }) {
   const scale = useScreenScale();
   const drag = useRef<{ sx: number; sy: number; x: number; y: number } | null>(null);
   return (
@@ -59,7 +59,9 @@ function FIcon({ glyph, label, onOpen }: { glyph: string; label: string; onOpen:
 function Inner() {
   const { unlock, found, catalog } = useSecrets();
   const wide = useWide();
-  const SW = Math.round((640 * wide) / 2) * 2;
+  const isWide = wide > 1.3;
+  const SH = isWide ? 340 : 480;
+  const SW = Math.round((640 * wide * SH) / 480 / 2) * 2;
   const [phase, setPhase] = useState<"off" | "boot" | "desktop" | "sleep">("off");
   const [wins, setWins] = useState<Win[]>([]);
   const [focus, setFocus] = useState<number | null>(null);
@@ -144,7 +146,7 @@ function Inner() {
       {phase === "sleep" && <button className="g3-sleep" aria-label="Asleep. Tap to wake." onClick={() => { setPhase("desktop"); unlock("g3-sleep"); }}><span>z z z</span><small>Tap the screen to wake</small></button>}
       {phase === "boot" && <div className="g3-boot"><div className="g3-boot-face"><MuseumMark size={72} /></div><div className="g3-boot-text">Welcome to Silicon OS</div><div className="g3-boot-bar"><i /></div><div className="g3-boot-ext">{["🧩", "🎵", "🖨", "🌐", "🕹", "🍬"].map((g, i) => <span key={i} style={{ animationDelay: `${i * 0.32}s` }}>{g}</span>)}</div></div>}
       {phase === "desktop" && (
-        <div className="g3-desk" style={{ ["--desk" as string]: fl.desk, ["--flv" as string]: fl.c }} onPointerDown={(e) => { if (e.target === e.currentTarget) { setMenu(null); setFocus(null); } }}>
+        <div className={`g3-desk ${isWide ? "is-wide" : ""}`} style={{ ["--desk" as string]: fl.desk, ["--flv" as string]: fl.c }} onPointerDown={(e) => { if (e.target === e.currentTarget) { setMenu(null); setFocus(null); } }}>
           <div className="g3-menubar">
             <button className={`g3-menu mark ${menu === "mark" ? "open" : ""}`} aria-label="Museum menu" onClick={() => setMenu(menu === "mark" ? null : "mark")}><MuseumMark size={14} /></button>
             {["File", "Special"].map((m) => <button key={m} className={`g3-menu ${menu === m ? "open" : ""}`} onClick={() => setMenu(menu === m ? null : m)}>{m}</button>)}
@@ -158,7 +160,7 @@ function Inner() {
             <FIcon glyph="🗑" label="Trash" onOpen={() => open("trash")} />
           </div>
           {wins.map((w) => (
-            <G3Window key={w.id} win={w} sw={SW} focused={focus === w.id} onFocus={() => focus !== w.id && raise(w.id)} onClose={() => close(w.id)} onMove={(x, y) => setWins((ws) => ws.map((q) => (q.id === w.id ? { ...q, x, y } : q)))}>{body(w)}</G3Window>
+            <G3Window key={w.id} win={w} sw={SW} sh={SH} focused={focus === w.id} onFocus={() => focus !== w.id && raise(w.id)} onClose={() => close(w.id)} onMove={(x, y) => setWins((ws) => ws.map((q) => (q.id === w.id ? { ...q, x, y } : q)))}>{body(w)}</G3Window>
           ))}
           <div className={`g3-strip ${strip ? "" : "tucked"}`}>
             {strip && <><button title="Next flavour" onClick={() => pick((flavor + 1) % FLAVORS.length)}>🍬</button><button title={cd === "in" ? "Eject CD" : "Insert CD"} onClick={toggleCd}>💿</button><button title="New document" onClick={() => open("text")}>📝</button></>}

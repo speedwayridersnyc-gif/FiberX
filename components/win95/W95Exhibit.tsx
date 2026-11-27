@@ -25,7 +25,7 @@ import { W95Cmd } from "./W95Cmd";
 import { Editor } from "../editor/Editor";
 import type { DosProgram } from "@/lib/dos";
 
-const SH = 480, TASK = 28;
+const TASK = 28;
 interface Variant { id: string; ver: string; os: string; is98: boolean; xp?: boolean; title: string; subtitle: string; year: string; monitor: string; tower: string; mem: string }
 const V95: Variant = { id: "silicon-95", ver: "95", os: "Silicon 95", is98: false, title: "Windows 95", subtitle: "Microsoft 32-bit desktop · 1995", year: "1995 · 90s-class tower", monitor: 'SILICON 15" SVGA', tower: "SILICON 586", mem: "16384K" };
 const V98: Variant = { id: "silicon-98", ver: "98", os: "Silicon 98", is98: true, title: "Windows 98", subtitle: "Microsoft web-era desktop · 1998", year: "1998 · Internet-ready tower", monitor: 'SILICON 17" XGA', tower: "SILICON PII-350", mem: "65536K" };
@@ -52,7 +52,7 @@ function Icon({ glyph, label, onOpen, small }: { glyph: string; label: string; o
   );
 }
 
-function W95Window({ win, sw: SW, focused, onFocus, onClose, onMin, onMove, children }: { win: Win; sw: number; focused: boolean; onFocus: () => void; onClose: () => void; onMin: () => void; onMove: (x: number, y: number) => void; children: React.ReactNode }) {
+function W95Window({ win, sw: SW, sh: SH, focused, onFocus, onClose, onMin, onMove, children }: { win: Win; sw: number; sh: number; focused: boolean; onFocus: () => void; onClose: () => void; onMin: () => void; onMove: (x: number, y: number) => void; children: React.ReactNode }) {
   const scale = useScreenScale();
   const drag = useRef<{ sx: number; sy: number; x: number; y: number } | null>(null);
   return (
@@ -75,7 +75,10 @@ function W95Window({ win, sw: SW, focused, onFocus, onClose, onMin, onMove, chil
 function Inner({ v }: { v: Variant }) {
   const { unlock } = useSecrets();
   const wide = useWide();
-  const SW = Math.round((640 * wide) / 2) * 2;
+  // On a widened screen the desktop is drawn at a lower resolution, so icons, text and windows all come out bigger.
+  const isWide = wide > 1.3;
+  const SH = isWide ? 340 : 480;
+  const SW = Math.round((640 * wide * SH) / 480 / 2) * 2;
   const [wallpaper, setWallpaper] = useState(v.xp ? "bliss" : v.is98 ? "clouds" : "teal");
   const [balloon, setBalloon] = useState(!!v.xp);
   const [pipes, setPipes] = useState(false);
@@ -105,7 +108,7 @@ function Inner({ v }: { v: Variant }) {
       if (existing) { zTop.current++; setFocus(existing.id); return ws.map((w) => (w.id === existing.id ? { ...w, min: false, z: zTop.current } : w)); }
       const id = nid.current++; zTop.current++;
       const n = ws.length;
-      const nw: Win = { id, app, title: title ?? META[app].title, x: app === "msg" ? Math.round(SW / 2) - 120 : 96 + (n % 6) * 24, y: app === "msg" ? 160 : 12 + (n % 6) * 20, z: zTop.current, min: false, data };
+      const nw: Win = { id, app, title: title ?? META[app].title, x: app === "msg" ? Math.round(SW / 2) - 120 : 96 + (n % 6) * 24, y: app === "msg" ? Math.round(SH / 3) : 12 + (n % 6) * 20, z: zTop.current, min: false, data };
       setFocus(id);
       const next = [...ws, nw];
       if (next.length >= 5) unlock("w95-multitask");
@@ -203,7 +206,7 @@ function Inner({ v }: { v: Variant }) {
       {phase === "closing" && <div className="w95-splash closing"><div className="w95-splash-mark"><MuseumMark size={80} /></div><div className="w95-splash-sub">Please wait while your computer shuts down.</div></div>}
       {phase === "safe" && <div className="w95-safe">It&apos;s now safe to turn off<br />your computer.</div>}
       {phase === "desktop" && (
-        <div className={`w95-desk wp-${wallpaper}`} onPointerDown={(e) => { if (e.target === e.currentTarget) { setStart(false); setFocus(null); } }}>
+        <div className={`w95-desk wp-${wallpaper} ${isWide ? "is-wide" : ""}`} onPointerDown={(e) => { if (e.target === e.currentTarget) { setStart(false); setFocus(null); } }}>
           <div className="w95-desk-icons">
             <Icon glyph="🖥" label="My Computer" onOpen={() => open("mycomp")} />
             <Icon glyph="🗑" label="Recycle Bin" onOpen={() => open("recycle")} />
@@ -216,7 +219,7 @@ function Inner({ v }: { v: Variant }) {
           </div>
           {pipes && <button className="w98-pipes" aria-label="Screen saver. Tap to stop." onClick={() => setPipes(false)}>{Array.from({ length: 14 }, (_, i) => <i key={i} style={{ ["--i" as string]: i }} />)}</button>}
           {wins.map((w) => (
-            <W95Window key={w.id} win={w} sw={SW} focused={focus === w.id} onFocus={() => focus !== w.id && raise(w.id)} onClose={() => close(w.id)} onMin={() => minimize(w.id)} onMove={(x, y) => setWins((ws) => ws.map((v) => (v.id === w.id ? { ...v, x, y } : v)))}>
+            <W95Window key={w.id} win={w} sw={SW} sh={SH} focused={focus === w.id} onFocus={() => focus !== w.id && raise(w.id)} onClose={() => close(w.id)} onMin={() => minimize(w.id)} onMove={(x, y) => setWins((ws) => ws.map((v) => (v.id === w.id ? { ...v, x, y } : v)))}>
               {body(w)}
             </W95Window>
           ))}
