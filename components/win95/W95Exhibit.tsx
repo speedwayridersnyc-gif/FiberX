@@ -31,17 +31,17 @@ const V95: Variant = { id: "silicon-95", ver: "95", os: "Silicon 95", is98: fals
 const V98: Variant = { id: "silicon-98", ver: "98", os: "Silicon 98", is98: true, title: "Windows 98", subtitle: "Microsoft web-era desktop · 1998", year: "1998 · Internet-ready tower", monitor: 'SILICON 17" XGA', tower: "SILICON PII-350", mem: "65536K" };
 const VXP: Variant = { id: "silicon-meadow", ver: "XP", os: "Silicon XP", is98: true, xp: true, title: "Windows XP", subtitle: "Microsoft rolling-hills desktop · 2001", year: "2001 · glossy tower", monitor: 'SILICON 17" FLAT', tower: "SILICON P4", mem: "262144K" };
 const WALLPAPERS: [string, string][] = [["bliss", "Green hill"], ["clouds", "Clouds"], ["teal", "Plain teal"], ["tiles", "Tiles"], ["forest", "Forest"], ["space", "Space"]];
-type App = "writepad" | "notepad" | "paint" | "mine" | "cmd" | "jungle" | "palace" | "bricks" | "snake" | "paddle" | "siege" | "mycomp" | "drivea" | "drivec" | "recycle" | "msg" | "run" | "readme" | "clock" | "browser" | "display";
+type App = "writepad" | "notepad" | "paint" | "mine" | "cmd" | "jungle" | "palace" | "bricks" | "snake" | "paddle" | "siege" | "blocks" | "maze" | "crypt" | "mycomp" | "drivea" | "drivec" | "recycle" | "msg" | "run" | "readme" | "clock" | "browser" | "display";
 interface Win { id: number; app: App; title: string; x: number; y: number; z: number; min: boolean; data?: string }
 const META: Record<App, { title: string; icon: string; w?: number }> = {
   notepad: { title: "Untitled - Notepad", icon: "📝" }, writepad: { title: "Document - WritePad", icon: "📄" }, paint: { title: "untitled - Paint", icon: "🎨" }, mine: { title: "Minefield", icon: "💣" },
   cmd: { title: "Command Prompt", icon: "▪" }, jungle: { title: "Jungle Run", icon: "🌴" }, palace: { title: "Palace Escape", icon: "🏰" },
-  bricks: { title: "Bricks", icon: "🧱" }, snake: { title: "Snake", icon: "🐍" }, paddle: { title: "Paddle", icon: "🏓" }, siege: { title: "Lunar Siege", icon: "🌙" }, mycomp: { title: "My Computer", icon: "🖥" },
+  bricks: { title: "Bricks", icon: "🧱" }, snake: { title: "Snake", icon: "🐍" }, paddle: { title: "Paddle", icon: "🏓" }, siege: { title: "Lunar Siege", icon: "🌙" }, blocks: { title: "Block Drop", icon: "🟧" }, maze: { title: "Bug Hunt", icon: "🐞" }, crypt: { title: "Crypt Run", icon: "🗝" }, mycomp: { title: "My Computer", icon: "🖥" },
   drivea: { title: "3½ Floppy (A:)", icon: "💾" }, drivec: { title: "(C:)", icon: "🗄" }, recycle: { title: "Recycle Bin", icon: "🗑" },
   msg: { title: "Error", icon: "⚠" }, run: { title: "Run", icon: "▶" }, readme: { title: "README.TXT - Notepad", icon: "📝" }, clock: { title: "Date/Time Properties", icon: "🕓" },
   browser: { title: "Silicon Hall Home Page - Hall Navigator", icon: "🌐" }, display: { title: "Display Properties", icon: "🖼" },
 };
-const GAME_APPS: App[] = ["jungle", "palace", "bricks", "snake", "paddle", "siege"];
+const GAME_APPS: App[] = ["jungle", "palace", "bricks", "snake", "paddle", "siege", "blocks", "maze", "crypt"];
 
 function Icon({ glyph, label, onOpen, small }: { glyph: string; label: string; onOpen: () => void; small?: boolean }) {
   const [sel, setSel] = useState(false);
@@ -108,7 +108,7 @@ function Inner({ v }: { v: Variant }) {
       if (existing) { zTop.current++; setFocus(existing.id); return ws.map((w) => (w.id === existing.id ? { ...w, min: false, z: zTop.current } : w)); }
       const id = nid.current++; zTop.current++;
       const n = ws.length;
-      const nw: Win = { id, app, title: title ?? META[app].title, x: app === "msg" ? Math.round(SW / 2) - 120 : 96 + (n % 6) * 24, y: app === "msg" ? Math.round(SH / 3) : 12 + (n % 6) * 20, z: zTop.current, min: false, data };
+      const nw: Win = { id, app, title: title ?? META[app].title, x: app === "msg" ? Math.round(SW / 2) - 120 : 96 + (n % 6) * 24, y: app === "msg" ? Math.round(SH / 3) : Math.max(2, Math.min(12 + (n % 6) * 20, SH - TASK - (GAME_APPS.includes(app) ? 284 : 250))), z: zTop.current, min: false, data };
       setFocus(id);
       const next = [...ws, nw];
       if (next.length >= 5) unlock("w95-multitask");
@@ -118,7 +118,7 @@ function Inner({ v }: { v: Variant }) {
     if (app === "recycle") unlock("w95-recycle");
     if (app === "clock") unlock("w95-clock");
     if (app === "browser") unlock("w98-browser");
-  }, [unlock, SW]);
+  }, [unlock, SW, SH]);
   const retitle = (id: number, t: string) => setWins((ws) => ws.map((w) => (w.id === id && w.title !== t ? { ...w, title: t } : w)));
   const close = (id: number) => setWins((ws) => ws.filter((w) => w.id !== id));
   const minimize = (id: number) => { minimized.current.add(id); setWins((ws) => ws.map((w) => (w.id === id ? { ...w, min: true } : w))); setFocus(null); };
@@ -151,7 +151,7 @@ function Inner({ v }: { v: Variant }) {
 
   const doRun = () => {
     const t = runText.trim().toLowerCase().replace(/\.exe$/, "");
-    const map: Record<string, App> = { writepad: "writepad", write: "writepad", notepad: "notepad", edit: "notepad", pbrush: "paint", paint: "paint", command: "cmd", cmd: "cmd", minefld: "mine", minefield: "mine", winmine: "mine", jungle: "jungle", palace: "palace", bricks: "bricks", snake: "snake", paddle: "paddle", siege: "siege", lunar: "siege", "a:": "drivea", "c:": "drivec" };
+    const map: Record<string, App> = { writepad: "writepad", write: "writepad", notepad: "notepad", edit: "notepad", pbrush: "paint", paint: "paint", command: "cmd", cmd: "cmd", minefld: "mine", minefield: "mine", winmine: "mine", jungle: "jungle", palace: "palace", bricks: "bricks", snake: "snake", paddle: "paddle", siege: "siege", lunar: "siege", blocks: "blocks", bughunt: "maze", crypt: "crypt", "a:": "drivea", "c:": "drivec" };
     setWins((ws) => ws.filter((w) => w.app !== "run"));
     const app = map[t];
     if (!app) { errorBox(`Cannot find the file '${runText}' (or one of its components).`); return; }
@@ -173,7 +173,7 @@ function Inner({ v }: { v: Variant }) {
       case "paint": return <div className="w95-paintwrap"><Paint width={360} height={220} theme="win" palette={["#ffffff", "#000000", "#808080", "#c0c0c0", "#800000", "#ff0000", "#808000", "#ffff00", "#008000", "#00ff00", "#008080", "#00ffff", "#000080", "#0000ff", "#800080", "#ff00ff"]} onPaint={(i) => { if (i.color !== undefined) { colors.current.add(i.color); if (colors.current.size >= 3) unlock("w95-paint"); } }} /></div>;
       case "mine": return <div className="w95-minewrap"><Minefield onEvent={(e) => e === "win" && unlock("w95-mine")} /></div>;
       case "cmd": return <W95Cmd focused={f} unlock={unlock} hasFloppy={() => floppyRef.current} launch={launchDos} onEdit={(file) => open("notepad", file)} onExit={() => close(w.id)} />;
-      case "jungle": case "palace": case "bricks": case "snake": case "paddle": case "siege":
+      case "jungle": case "palace": case "bricks": case "snake": case "paddle": case "siege": case "blocks": case "maze": case "crypt":
         return <div className="w95-game"><GameHost game={w.app} active={f} brickTheme={BRICK_WIN} snakeTheme={SNAKE_C64} /></div>;
       case "mycomp": return <div className="w95-folder w95-sunken"><Icon glyph="💾" label="3½ Floppy (A:)" onOpen={() => openDrive("a")} /><Icon glyph="🗄" label="(C:)" onOpen={() => openDrive("c")} /><Icon glyph="🖨" label="Printers" onOpen={() => errorBox("No printers are installed. This is a museum.")} /><Icon glyph="⚙" label="Control Panel" onOpen={() => open("clock")} /></div>;
       case "drivea": return <div className="w95-folder w95-sunken">
@@ -182,7 +182,7 @@ function Inner({ v }: { v: Variant }) {
       </div>;
       case "drivec": return <div className="w95-folder w95-sunken">
         <Icon glyph="📁" label="GAMES" onOpen={() => open("mycomp")} /><Icon glyph="📁" label="SYS95" onOpen={() => errorBox("Access to the system folder is closed for conservation.")} />
-        <Icon glyph="🌴" label="JUNGLE.EXE" onOpen={() => open("jungle")} /><Icon glyph="🏰" label="PALACE.EXE" onOpen={() => open("palace")} /><Icon glyph="🧱" label="BRICKS.EXE" onOpen={() => open("bricks")} /><Icon glyph="🐍" label="SNAKE.EXE" onOpen={() => open("snake")} /><Icon glyph="🏓" label="PADDLE.EXE" onOpen={() => open("paddle")} /><Icon glyph="🌙" label="SIEGE.EXE" onOpen={() => open("siege")} />
+        <Icon glyph="🌴" label="JUNGLE.EXE" onOpen={() => open("jungle")} /><Icon glyph="🏰" label="PALACE.EXE" onOpen={() => open("palace")} /><Icon glyph="🧱" label="BRICKS.EXE" onOpen={() => open("bricks")} /><Icon glyph="🐍" label="SNAKE.EXE" onOpen={() => open("snake")} /><Icon glyph="🏓" label="PADDLE.EXE" onOpen={() => open("paddle")} /><Icon glyph="🌙" label="SIEGE.EXE" onOpen={() => open("siege")} /><Icon glyph="🟧" label="BLOCKS.EXE" onOpen={() => open("blocks")} /><Icon glyph="🐞" label="BUGHUNT.EXE" onOpen={() => open("maze")} /><Icon glyph="🗝" label="CRYPT.EXE" onOpen={() => open("crypt")} />
       </div>;
       case "recycle": return <div className="w95-folder w95-sunken w95-empty">The Recycle Bin is empty.<br /><small>(Someone already threw out the floppy labels.)</small></div>;
       case "clock": return <div className="w95-clockdlg"><div className="w95-bigclock">{new Date().toLocaleTimeString("en-US")}</div><div>{new Date().toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}</div><button className="w95-btn" onClick={() => close(w.id)}>OK</button></div>;
@@ -250,7 +250,7 @@ function Inner({ v }: { v: Variant }) {
                   {startItem("Silicon Explorer", "🖥", () => open("mycomp"))}
                   {v.is98 && startItem("Hall Navigator", "🌐", () => open("browser"))}
                   {sub === "accessories" && <div className="w95-submenu nested">{startItem("WritePad", "📄", () => open("writepad"))}{startItem("Notepad", "📝", () => open("notepad"))}{startItem("Paint", "🎨", () => open("paint"))}{startItem("Clock", "🕓", () => open("clock"))}</div>}
-                  {sub === "games" && <div className="w95-submenu nested" style={{ top: 22 }}>{startItem("Minefield", "💣", () => open("mine"))}{startItem("Jungle Run", "🌴", () => open("jungle"))}{startItem("Palace Escape", "🏰", () => open("palace"))}{startItem("Bricks", "🧱", () => open("bricks"))}{startItem("Snake", "🐍", () => open("snake"))}{startItem("Paddle", "🏓", () => open("paddle"))}{startItem("Lunar Siege", "🌙", () => open("siege"))}</div>}
+                  {sub === "games" && <div className="w95-submenu nested" style={{ top: 22 }}>{startItem("Minefield", "💣", () => open("mine"))}{startItem("Jungle Run", "🌴", () => open("jungle"))}{startItem("Palace Escape", "🏰", () => open("palace"))}{startItem("Bricks", "🧱", () => open("bricks"))}{startItem("Snake", "🐍", () => open("snake"))}{startItem("Paddle", "🏓", () => open("paddle"))}{startItem("Lunar Siege", "🌙", () => open("siege"))}{startItem("Block Drop", "🟧", () => open("blocks"))}{startItem("Bug Hunt", "🐞", () => open("maze"))}{startItem("Crypt Run", "🗝", () => open("crypt"))}</div>}
                 </div>
               )}
             </div>

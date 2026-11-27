@@ -8,7 +8,7 @@ function PadButton({ k, label, className, aria }: { k: string; label: React.Reac
   return <button className={`pad-btn ${className ?? ""}`} aria-label={aria} onPointerDown={down} onPointerUp={up} onPointerCancel={up} onContextMenu={(e) => e.preventDefault()}>{label}</button>;
 }
 
-export type PadGame = "palace" | "jungle" | "snake" | "bricks" | "siege" | "paddle";
+export type PadGame = "palace" | "jungle" | "snake" | "bricks" | "siege" | "paddle" | "blocks" | "maze" | "crypt";
 /** On-screen game controls; emits the same key events as a physical keyboard. The action buttons follow the game:
  *  palace = Jump / Sword · jungle = Jump (also lets go of a vine) · bricks = Launch · siege = Fire · snake = d-pad only. */
 export function TouchPad({ extra = true, game = "palace" }: { extra?: boolean; game?: PadGame }) {
@@ -25,6 +25,9 @@ export function TouchPad({ extra = true, game = "palace" }: { extra?: boolean; g
           {(game === "palace" || game === "jungle") && <PadButton k="ArrowUp" label="Jump" className="jump" aria="Jump / let go of a vine" />}
           {game === "palace" && <PadButton k=" " label="⚔" className="strike" aria="Sword strike" />}
           {game === "bricks" && <PadButton k=" " label="Launch" className="jump" aria="Launch the ball" />}
+          {game === "blocks" && <PadButton k="ArrowUp" label="Turn" className="jump" aria="Turn the piece" />}
+          {game === "blocks" && <PadButton k=" " label="Drop" className="jump fire" aria="Drop the piece" />}
+          {game === "crypt" && <PadButton k=" " label="Spark" className="jump fire" aria="Throw a spark" />}
           {game === "siege" && <PadButton k=" " label="Fire" className="jump fire" aria="Fire" />}
         </div>
       )}

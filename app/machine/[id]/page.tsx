@@ -10,6 +10,7 @@ import { S800Exhibit } from "@/components/machines/S800Exhibit";
 import { PCExhibit } from "@/components/machines/PCExhibit";
 import { W95Exhibit, W98Exhibit, WXPExhibit } from "@/components/win95/W95Exhibit";
 import { G3Exhibit } from "@/components/g3/G3Exhibit";
+import { Gate } from "@/components/Gate";
 
 export function generateStaticParams() { return [...MACHINES.map((m) => ({ id: m.id })), ...Object.keys(LEGACY_SLUGS).map((id) => ({ id }))]; }
 export const dynamicParams = false;
@@ -19,15 +20,15 @@ export default async function MachinePage({ params }: { params: Promise<{ id: st
   if (LEGACY_SLUGS[id]) return <LegacyRedirect to={`/machine/${LEGACY_SLUGS[id]}`} />;
   const m = getMachine(id);
   if (!m) notFound();
-  if (m.id === "silicon-classic") return <ClassicExhibit />;
-  if (m.id === "silicon-500") return <S500Exhibit />;
-  if (m.id === "silicon-64") return <C64Exhibit />;
-  if (m.id === "silicon-800") return <S800Exhibit />;
-  if (m.id === "silicon-pc") return <PCExhibit />;
-  if (m.id === "silicon-95") return <W95Exhibit />;
-  if (m.id === "silicon-98") return <W98Exhibit />;
-  if (m.id === "silicon-meadow") return <WXPExhibit />;
-  if (m.id === "silicon-gumdrop") return <G3Exhibit />;
+  if (m.id === "silicon-classic") return <Gate m={m}><ClassicExhibit /></Gate>;
+  if (m.id === "silicon-500") return <Gate m={m}><S500Exhibit /></Gate>;
+  if (m.id === "silicon-64") return <Gate m={m}><C64Exhibit /></Gate>;
+  if (m.id === "silicon-800") return <Gate m={m}><S800Exhibit /></Gate>;
+  if (m.id === "silicon-pc") return <Gate m={m}><PCExhibit /></Gate>;
+  if (m.id === "silicon-95") return <Gate m={m}><W95Exhibit /></Gate>;
+  if (m.id === "silicon-98") return <Gate m={m}><W98Exhibit /></Gate>;
+  if (m.id === "silicon-meadow") return <Gate m={m}><WXPExhibit /></Gate>;
+  if (m.id === "silicon-gumdrop") return <Gate m={m}><G3Exhibit /></Gate>;
   return (
     <main className="hall soon-page">
       <BackToHall />

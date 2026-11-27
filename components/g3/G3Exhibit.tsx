@@ -28,7 +28,7 @@ const FLAVORS: { id: string; name: string; c: string; desk: string }[] = [
   { id: "tangerine", name: "Tangerine", c: "#f08a1c", desk: "#c98a4a" },
   { id: "lime", name: "Lime", c: "#7cc81e", desk: "#7fa650" },
 ];
-const GAMES: [GameId, string, string][] = [["jungle", "Jungle Run", "🌴"], ["palace", "Palace Escape", "🏰"], ["bricks", "Bricks", "🧱"], ["snake", "Snake", "🐍"], ["paddle", "Paddle", "🏓"], ["siege", "Lunar Siege", "🌙"]];
+const GAMES: [GameId, string, string][] = [["jungle", "Jungle Run", "🌴"], ["palace", "Palace Escape", "🏰"], ["bricks", "Bricks", "🧱"], ["snake", "Snake", "🐍"], ["paddle", "Paddle", "🏓"], ["siege", "Lunar Siege", "🌙"], ["blocks", "Block Drop", "🟧"], ["maze", "Bug Hunt", "🐞"], ["crypt", "Crypt Run", "🗝"]];
 type App = "hd" | "cd" | "trash" | "text" | "paint" | "mine" | "flavors" | "about" | "note" | GameId;
 interface Win { id: number; app: App; title: string; x: number; y: number; z: number; data?: string }
 const TITLES: Record<string, string> = { hd: "Hall HD", cd: "Museum CD", trash: "Trash", text: "untitled", paint: "Paint", mine: "Minefield", flavors: "Flavours", about: "About This Computer", note: "Note" };
@@ -88,14 +88,14 @@ function Inner() {
       z.current++;
       if (existing) { setFocus(existing.id); return ws.map((w) => (w.id === existing.id ? { ...w, z: z.current } : w)); }
       const id = nid.current++; const n = ws.length;
-      const next = [...ws, { id, app, title: title ?? TITLES[app] ?? GAMES.find((g) => g[0] === app)?.[1] ?? app, x: 60 + (n % 6) * 26, y: BAR + 14 + (n % 6) * 20, z: z.current, data }];
+      const next = [...ws, { id, app, title: title ?? TITLES[app] ?? GAMES.find((g) => g[0] === app)?.[1] ?? app, x: 60 + (n % 6) * 26, y: Math.max(BAR + 4, Math.min(BAR + 14 + (n % 6) * 20, SH - 292)), z: z.current, data }];
       setFocus(id);
       if (next.length >= 4) unlock("g3-windows");
       return next;
     });
     if (app === "about") unlock("g3-about");
     if (GAMES.some((g) => g[0] === app)) unlock("g3-game");
-  }, [unlock]);
+  }, [unlock, SH]);
   const close = (id: number) => { setWins((ws) => ws.filter((w) => w.id !== id)); setFocus((f) => (f === id ? null : f)); };
   const raise = (id: number) => { z.current++; setFocus(id); setMenu(null); setWins((ws) => ws.map((w) => (w.id === id ? { ...w, z: z.current } : w))); };
   const retitle = (id: number, t: string) => setWins((ws) => ws.map((w) => (w.id === id && w.title !== t ? { ...w, title: t } : w)));

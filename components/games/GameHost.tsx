@@ -6,9 +6,15 @@ import { Snake, SnakeTheme, SNAKE_C64 } from "./Snake";
 import { Brickwork, BrickTheme, BRICK_CGA } from "../s500/Brickwork";
 import { Paddle, PaddleEvent } from "./Paddle";
 import { LunarSiege } from "./LunarSiege";
+import { BlockDrop } from "./BlockDrop";
+import { BugHunt } from "./BugHunt";
+import { CryptRun } from "./CryptRun";
+import { useUnlock } from "@/lib/unlock";
 
-export type GameId = "palace" | "jungle" | "snake" | "bricks" | "paddle" | "siege";
-export const GAME_TITLES: Record<GameId, string> = { palace: "Palace Escape", jungle: "Jungle Run", snake: "Snake", bricks: "Bricks", paddle: "Paddle", siege: "Lunar Siege" };
+export type GameId = "palace" | "jungle" | "snake" | "bricks" | "paddle" | "siege" | "blocks" | "maze" | "crypt";
+/** Games that come with the one-time museum unlock. */
+export const PREMIUM_GAMES = new Set<GameId>(["blocks", "maze", "crypt"]);
+export const GAME_TITLES: Record<GameId, string> = { palace: "Palace Escape", jungle: "Jungle Run", snake: "Snake", bricks: "Bricks", paddle: "Paddle", siege: "Lunar Siege", blocks: "Block Drop", maze: "Bug Hunt", crypt: "Crypt Run" };
 
 export function useGameSecrets() {
   const sec = useOptionalSecrets();
@@ -25,6 +31,16 @@ export function useGameSecrets() {
 
 export function GameHost({ game, active, mono = false, snakeTheme = SNAKE_C64, brickTheme = BRICK_CGA }: { game: GameId; active: boolean; mono?: boolean; snakeTheme?: SnakeTheme; brickTheme?: BrickTheme }) {
   const g = useGameSecrets();
+  const u = useUnlock();
+  if (PREMIUM_GAMES.has(game) && u.gated && !u.owned) return (
+    <div className="game-lock">
+      <b>🔒 {GAME_TITLES[game]}</b>
+      <span>Comes with the museum unlock, along with every machine.</span>
+      <button className="btn btn-brass" onClick={u.buy} disabled={!!u.busy}>{u.busy === "buy" ? "Opening the App Store…" : `Unlock everything · ${u.price}`}</button>
+      <button className="btn btn-ghost" onClick={u.restore} disabled={!!u.busy}>Restore purchase</button>
+      {u.note && <small>{u.note}</small>}
+    </div>
+  );
   switch (game) {
     case "palace": return <PalaceEscape mono={mono} active={active} onEvent={g.palace} />;
     case "jungle": return <JungleRun mono={mono} active={active} onEvent={g.jungle} />;
@@ -32,5 +48,8 @@ export function GameHost({ game, active, mono = false, snakeTheme = SNAKE_C64, b
     case "paddle": return <Paddle mono={mono} active={active} onEvent={g.paddle} />;
     case "bricks": return <Brickwork active={active} theme={brickTheme} onScore={g.bricksScore} onClear={g.bricksClear} />;
     case "siege": return <LunarSiege active={active} theme={snakeTheme} mono={mono} />;
+    case "blocks": return <BlockDrop active={active} />;
+    case "maze": return <BugHunt active={active} />;
+    case "crypt": return <CryptRun active={active} />;
   }
 }

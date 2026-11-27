@@ -2,6 +2,7 @@ import Link from "next/link";
 import { asset } from "@/lib/asset";
 import { MACHINES } from "@/lib/machines";
 import { MachineArt } from "@/components/MachineArt";
+import { LockBadge } from "@/components/Gate";
 import { MuseumMark } from "@/components/MuseumMark";
 import { ShelfProgress } from "@/components/ShelfProgress";
 
@@ -39,6 +40,7 @@ export default function Home() {
                     <p className="plaque-blurb">{m.blurb}</p>
                     <div className="plaque-foot">
                       {playable ? <span className="badge badge-jade">▶ Playable</span> : <span className="badge badge-muted">Coming soon</span>}
+                      {playable && <LockBadge id={m.id} />}
                       {playable && <ShelfProgress machineId={m.id} />}
                     </div>
                   </div>
