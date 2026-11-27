@@ -2,7 +2,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { SecretsProvider, useSecrets } from "@/lib/secrets/SecretsProvider";
 import { W95_SECRETS } from "@/lib/secrets/win95";
-import { W98_SECRETS } from "@/lib/secrets/win98";
+import { W98_SECRETS, WXP_SECRETS } from "@/lib/secrets/win98";
 import { W98Browser } from "./W98Browser";
 import { useWide } from "../hw/useWide";
 import { subscribeKeys } from "@/lib/keybus";
@@ -26,10 +26,11 @@ import { Editor } from "../editor/Editor";
 import type { DosProgram } from "@/lib/dos";
 
 const SH = 480, TASK = 28;
-interface Variant { id: string; ver: string; os: string; is98: boolean; title: string; subtitle: string; year: string; monitor: string; tower: string; mem: string }
+interface Variant { id: string; ver: string; os: string; is98: boolean; xp?: boolean; title: string; subtitle: string; year: string; monitor: string; tower: string; mem: string }
 const V95: Variant = { id: "silicon-95", ver: "95", os: "Silicon 95", is98: false, title: "Windows 95", subtitle: "Microsoft 32-bit desktop · 1995", year: "1995 · 90s-class tower", monitor: 'SILICON 15" SVGA', tower: "SILICON 586", mem: "16384K" };
 const V98: Variant = { id: "silicon-98", ver: "98", os: "Silicon 98", is98: true, title: "Windows 98", subtitle: "Microsoft web-era desktop · 1998", year: "1998 · Internet-ready tower", monitor: 'SILICON 17" XGA', tower: "SILICON PII-350", mem: "65536K" };
-const WALLPAPERS: [string, string][] = [["clouds", "Clouds"], ["teal", "Plain teal"], ["tiles", "Tiles"], ["forest", "Forest"], ["space", "Space"]];
+const VXP: Variant = { id: "silicon-meadow", ver: "XP", os: "Silicon XP", is98: true, xp: true, title: "Windows XP", subtitle: "Microsoft rolling-hills desktop · 2001", year: "2001 · glossy tower", monitor: 'SILICON 17" FLAT', tower: "SILICON P4", mem: "262144K" };
+const WALLPAPERS: [string, string][] = [["bliss", "Green hill"], ["clouds", "Clouds"], ["teal", "Plain teal"], ["tiles", "Tiles"], ["forest", "Forest"], ["space", "Space"]];
 type App = "writepad" | "notepad" | "paint" | "mine" | "cmd" | "jungle" | "palace" | "bricks" | "snake" | "paddle" | "siege" | "mycomp" | "drivea" | "drivec" | "recycle" | "msg" | "run" | "readme" | "clock" | "browser" | "display";
 interface Win { id: number; app: App; title: string; x: number; y: number; z: number; min: boolean; data?: string }
 const META: Record<App, { title: string; icon: string; w?: number }> = {
@@ -75,7 +76,8 @@ function Inner({ v }: { v: Variant }) {
   const { unlock } = useSecrets();
   const wide = useWide();
   const SW = Math.round((640 * wide) / 2) * 2;
-  const [wallpaper, setWallpaper] = useState(v.is98 ? "clouds" : "teal");
+  const [wallpaper, setWallpaper] = useState(v.xp ? "bliss" : v.is98 ? "clouds" : "teal");
+  const [balloon, setBalloon] = useState(!!v.xp);
   const [pipes, setPipes] = useState(false);
   const [power, setPower] = useState(false);
   const [phase, setPhase] = useState<"off" | "bios" | "splash" | "desktop" | "closing" | "safe">("off");
@@ -183,7 +185,7 @@ function Inner({ v }: { v: Variant }) {
       case "clock": return <div className="w95-clockdlg"><div className="w95-bigclock">{new Date().toLocaleTimeString("en-US")}</div><div>{new Date().toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}</div><button className="w95-btn" onClick={() => close(w.id)}>OK</button></div>;
       case "msg": return <div className="w95-msg"><span className="w95-msg-icon">✖</span><div className="w95-msg-text">{(w.data ?? "").split("\n").map((l, i) => <div key={i}>{l || "\u00a0"}</div>)}</div><button className="w95-btn" onClick={() => close(w.id)}>OK</button></div>;
       case "browser": return <W98Browser unlock={unlock} />;
-      case "display": return <div className="w98-display"><div className={`w98-preview w95-desk wp-${wallpaper}`} /><div className="w98-wplist w95-sunken">{WALLPAPERS.map(([id, label]) => <button key={id} className={wallpaper === id ? "sel" : ""} onClick={() => { setWallpaper(id); if (id !== "clouds") unlock("w98-wallpaper"); }}>{label}</button>)}</div><div className="w95-row"><button className="w95-btn" onClick={() => { setPipes(true); unlock("w98-pipes"); }}>Preview Pipes screen saver</button><button className="w95-btn" onClick={() => close(w.id)}>OK</button></div></div>;
+      case "display": return <div className="w98-display"><div className={`w98-preview w95-desk wp-${wallpaper}`} /><div className="w98-wplist w95-sunken">{WALLPAPERS.map(([id, label]) => <button key={id} className={wallpaper === id ? "sel" : ""} onClick={() => { setWallpaper(id); if (id !== (v.xp ? "bliss" : "clouds")) unlock("w98-wallpaper"); }}>{label}</button>)}</div><div className="w95-row"><button className="w95-btn" onClick={() => { setPipes(true); unlock("w98-pipes"); }}>Preview Pipes screen saver</button><button className="w95-btn" onClick={() => close(w.id)}>OK</button></div></div>;
       case "run": return <div className="w95-run"><p>Type the name of a program, folder, or document, and {v.os} will open it for you.</p><label>Open: <input className="w95-input" value={runText} onChange={(e) => setRunText(e.target.value)} onKeyDown={(e) => e.key === "Enter" && doRun()} autoFocus placeholder="notepad" /></label><div className="w95-row"><button className="w95-btn" onClick={doRun}>OK</button><button className="w95-btn" onClick={() => close(w.id)}>Cancel</button></div></div>;
     }
   };
@@ -250,6 +252,7 @@ function Inner({ v }: { v: Variant }) {
               )}
             </div>
           )}
+          {v.xp && balloon && <button className="wxp-balloon" onClick={() => { setBalloon(false); unlock("wxp-balloon"); open("readme", "TAKE A TOUR OF SILICON XP\n\n1. The Start button is green now.\n2. The hill is real. Somewhere.\n3. Hall Navigator still needs the phone line.\n4. Everything else is where Windows 98 left it.", "Tour"); }}><b>ⓘ Take a tour of Silicon XP</b><span>Click here to see what is new.</span></button>}
           <div className="w95-taskbar">
             <button className={`w95-startbtn ${start ? "down" : ""}`} onClick={() => { setStart((s) => { if (!s) unlock("w95-start"); return !s; }); setSub(""); }}><MuseumMark size={16} /> <b>Start</b></button>
             {v.is98 && <div className="w98-quick"><button title="Show Desktop" aria-label="Show Desktop" onClick={() => { setWins((ws) => ws.map((w) => ({ ...w, min: true }))); setFocus(null); unlock("w98-showdesk"); }}>🗔</button><button title="Hall Navigator" aria-label="Hall Navigator" onClick={() => { open("browser"); unlock("w98-quick"); }}>🌐</button><button title="Notepad" aria-label="Notepad" onClick={() => { open("notepad"); unlock("w98-quick"); }}>📝</button></div>}
@@ -296,9 +299,10 @@ function Inner({ v }: { v: Variant }) {
   return (
     <>
       <KeyBridge enabled={power} />
-      <ExhibitShell aspect={1.45} title={v.title} subtitle={v.subtitle} year={v.year} theme={v.is98 ? "silicon-95 w98" : "silicon-95"} machine={machine} controls={controls} keyboard={keyboard} wide />
+      <ExhibitShell aspect={1.45} title={v.title} subtitle={v.subtitle} year={v.year} theme={v.xp ? "silicon-95 w98 wxp" : v.is98 ? "silicon-95 w98" : "silicon-95"} machine={machine} controls={controls} keyboard={keyboard} wide />
     </>
   );
 }
 export function W95Exhibit() { return <SecretsProvider catalog={W95_SECRETS}><Inner v={V95} /></SecretsProvider>; }
+export function WXPExhibit() { return <SecretsProvider catalog={WXP_SECRETS}><Inner v={VXP} /></SecretsProvider>; }
 export function W98Exhibit() { return <SecretsProvider catalog={W98_SECRETS}><Inner v={V98} /></SecretsProvider>; }

@@ -19,3 +19,12 @@ export const W98_SECRETS = makeCatalog("silicon-98", [
   s("w98-solitaire", "Card Shark", "Win a game of cards.", "Games"),
   s("w98-usb", "Plug and Pray", "Plug in a device and watch it get detected.", "System"),
 ]);
+
+/** Windows XP: the 98 set under its own save, plus the tour balloon. */
+export const WXP_SECRETS = makeCatalog("silicon-meadow", [
+  ...W98_SECRETS.secrets.filter((d) => d.implemented && (d.id.startsWith("w95-") || d.id.startsWith("w98-") || d.id.startsWith("bricks-") || d.id.startsWith("snake-"))).map((d) => (d.id === "w95-boot" ? { ...d, title: "Bliss" } : d)),
+  s("wxp-balloon", "Take a Tour", "Click the balloon that pops up by the clock.", "Desktop"),
+], [
+  s("wxp-pinball", "Space Cadet", "Play pinball.", "Games"),
+  s("wxp-themes", "Olive Green", "Switch the colour scheme.", "Desktop"),
+]);

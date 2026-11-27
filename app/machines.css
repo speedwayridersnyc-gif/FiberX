@@ -501,3 +501,41 @@
 .exhibit-page.theme-classic[data-layout="dual"] .crt-built-in .crt-shell { padding: 1.4% 2.4% 0; border-radius: 12px 12px 6px 6px; }
 .exhibit-page.theme-classic[data-layout="dual"] .classic-chin-inner { padding: .8% 2% 1.2%; }
 .exhibit-page.theme-classic[data-layout="dual"] .classic-chin { height: auto; }
+
+/* Two-screen layout: the keyboard fills the bottom screen edge to edge. Keys stretch wider than square
+   so they are bigger targets; power, media and the mouse pad sit in a strip underneath (scroll for more). */
+.exhibit-page[data-layout="dual"] .tabletop-kb { width: min(100%, calc(var(--kb-aspect, 2.55) * (100cqh - 58px))); }
+.exhibit-page[data-layout="dual"] .tabletop-kb:has(> div > .pkb.standalone) { width: 100%; height: calc(100cqh - 62px); min-height: 120px; flex: 0 0 auto; }
+.exhibit-page[data-layout="dual"] .tabletop-kb > div:has(> .pkb.standalone) { width: 100%; height: 100%; }
+.exhibit-page[data-layout="dual"] .tabletop-kb .pkb.standalone { max-width: none; width: 100%; height: 100%; display: flex; flex-direction: column; padding: 1.2% 1.4% 1.6%; }
+.exhibit-page[data-layout="dual"] .tabletop-kb .pkb.standalone .pkb-deck { flex: 1 1 auto; min-height: 0; padding: .8%; gap: 1.6%; }
+.exhibit-page[data-layout="dual"] .tabletop-kb .pkb.standalone .pkb-cluster { justify-content: stretch; }
+.exhibit-page[data-layout="dual"] .tabletop-kb .pkb.standalone .pkb-row { flex: 1 1 0; min-height: 0; }
+.exhibit-page[data-layout="dual"] .tabletop-kb .pkb.standalone .kc, .exhibit-page[data-layout="dual"] .tabletop-kb .pkb.standalone .kc-spacer { aspect-ratio: auto !important; height: 100%; }
+.exhibit-page[data-layout="dual"] .tabletop-kb .pkb.standalone .kc-top { font-size: clamp(8px, 1.45vw, 15px); }
+.exhibit-page[data-layout="dual"] .tabletop-kb .pkb.standalone .kc-mod .kc-top, .exhibit-page[data-layout="dual"] .tabletop-kb .pkb.standalone .kc-acc .kc-top { font-size: clamp(7px, 1.1vw, 12px); }
+.exhibit-page[data-layout="dual"] .half-controls { padding: 6px 6px 8px; gap: 6px; }
+
+/* ---------- Windows XP skin (on top of the 95/98 desktop) ---------- */
+.w95-desk.wp-bliss { background: radial-gradient(ellipse 26% 9% at 22% 20%, rgba(255,255,255,.9), transparent), radial-gradient(ellipse 20% 7% at 62% 12%, rgba(255,255,255,.8), transparent), radial-gradient(ellipse 24% 8% at 84% 30%, rgba(255,255,255,.75), transparent), radial-gradient(ellipse 75% 46% at 30% 108%, #5cae2e 0 62%, transparent 63%), radial-gradient(ellipse 80% 40% at 85% 112%, #3f8f24 0 62%, transparent 63%), linear-gradient(180deg, #2a6fd6 0%, #6fb0f0 48%, #cfe6fa 66%, #7cc242 67%); }
+.wxp .w95-taskbar { background: linear-gradient(180deg, #3f7fe8 0%, #245edb 12%, #1f55cc 80%, #1941a5 100%); box-shadow: none; padding: 0 0 0 0; gap: 6px; }
+.wxp .w95-startbtn { height: 28px; padding: 0 16px 0 8px; border-radius: 0 10px 10px 0; background: linear-gradient(180deg, #6cc063 0%, #3c9a3c 45%, #2f7f2f 100%); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 1px 0 2px rgba(0,0,0,.4); font-style: italic; font-size: 13px; text-shadow: 1px 1px 1px rgba(0,0,0,.45); }
+.wxp .w95-startbtn.down { filter: brightness(.85); box-shadow: inset 0 2px 3px rgba(0,0,0,.4); }
+.wxp .w95-task { background: linear-gradient(180deg, #5a9bf8, #3c81f3); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); border-radius: 3px; }
+.wxp .w95-task.down { background: #1c4fb8; box-shadow: inset 0 1px 3px rgba(0,0,0,.5); }
+.wxp .w95-tray { background: linear-gradient(180deg, #1aa0f0, #0f8ee8); color: #fff; box-shadow: inset 1px 0 0 #0a5fb8; height: 28px; display: flex; align-items: center; padding: 0 8px; }
+.wxp .w98-quick { border-color: rgba(255,255,255,.35); }
+.wxp .w95-win { background: #ece9d8; border-radius: 8px 8px 0 0; box-shadow: 0 0 0 1px #0a3fb0, 0 0 0 3px #0a5fe0, 2px 4px 8px rgba(0,0,0,.4); }
+.wxp .w95-title, .wxp .w95-win.focused .w95-title { height: 22px; border-radius: 7px 7px 0 0; background: linear-gradient(180deg, #2b84f6 0%, #0054e3 22%, #0050dc 70%, #0a3fb8 100%); color: #fff; text-shadow: 1px 1px 1px rgba(0,0,0,.5); padding: 0 4px 0 6px; }
+.wxp .w95-win:not(.focused) .w95-title { background: linear-gradient(180deg, #8aa9e8, #7a96df); color: #dfe6f8; }
+.wxp .w95-tbtn { width: 18px; height: 18px; border-radius: 3px; color: #fff; background: linear-gradient(180deg, #4a8cf8, #2a5fd8); box-shadow: inset 0 0 0 1px #fff; }
+.wxp .w95-tbtn[aria-label="Close"] { background: linear-gradient(180deg, #f08a6a, #d83c1c); }
+.wxp .w95-btn { background: #f4f2e8; border-radius: 3px; box-shadow: inset 0 0 0 1px #003c74, inset 0 -3px 3px rgba(0,0,0,.08); }
+.wxp .w95-start-side { background: linear-gradient(0deg, #1941a5, #3f7fe8); }
+.wxp .w95-start-menu { border-radius: 6px 6px 0 0; box-shadow: 0 0 0 2px #245edb, 3px 3px 8px rgba(0,0,0,.5); }
+.wxp .w95-splash { background: #000; } .wxp .w95-splash::before { display: none; } .wxp .w95-splash-title { text-shadow: none; } .wxp .w95-splash-title span { color: #f08a2a; font-size: 22px; }
+.wxp .w95-splash-bar { left: 50%; width: 120px; margin-left: -60px; bottom: 22%; height: 10px; border: 1px solid #888; border-radius: 3px; background: linear-gradient(90deg, transparent 0 30%, #2a5fd8 30% 36%, transparent 36% 40%, #2a5fd8 40% 46%, transparent 46% 50%, #2a5fd8 50% 56%, transparent 56%) 0 0 / 200% 100%; }
+.wxp-balloon { position: absolute; right: 8px; bottom: 36px; z-index: 9400; width: 210px; text-align: left; font: inherit; padding: 6px 9px; border: 1px solid #000; border-radius: 7px; background: #ffffe1; cursor: pointer; display: flex; flex-direction: column; gap: 2px; box-shadow: 2px 2px 4px rgba(0,0,0,.4); }
+/* Widened picture tubes: gentle corners so the corners of the desktop (Start button, clock, menus) stay visible and tappable. */
+.exhibit-page[data-layout="dual"] .crt-glass { border-radius: 14px / 16px; }
+.exhibit-page[data-layout="dual"] .crt-bezel { padding: 1.1%; }

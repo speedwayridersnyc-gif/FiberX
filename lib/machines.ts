@@ -32,7 +32,7 @@ export const MACHINES: MachineInfo[] = [
     blurb: "Quick Launch, cloud wallpaper and a modem that screams before every web page.", palette: { body: "#cfcabb", accent: "#2f6fc4", screen: "#5a95dc" } },
   { id: "silicon-gumdrop", name: "iMac G3", subtitle: "Translucent all-in-one", year: "1998", maker: "Apple", status: "playable", art: "gumdrop",
     blurb: "Candy-colored translucent plastic, a slot for CDs, no floppy drive and a famously round mouse.", palette: { body: "#2aa3a8", accent: "#bfe8ea", screen: "#1d3a5c" } },
-  { id: "silicon-meadow", name: "Windows XP", subtitle: "Rolling-hills desktop", year: "2001", maker: "Microsoft", status: "coming-soon", art: "winxp",
+  { id: "silicon-meadow", name: "Windows XP", subtitle: "Rolling-hills desktop", year: "2001", maker: "Microsoft", status: "playable", art: "winxp",
     blurb: "Glossy blue taskbars over a green, green hill.", palette: { body: "#2b2f36", accent: "#2f6fd6", screen: "#5aa0e6" } },
   { id: "silicon-blackbook", name: "ThinkPad 700C", subtitle: "Black business laptop", year: "1992", maker: "IBM", status: "coming-soon", art: "laptop-black",
     blurb: "A matte black slab with a little red pointing stick.", palette: { body: "#1c1d20", accent: "#d0342c", screen: "#20324a" } },
