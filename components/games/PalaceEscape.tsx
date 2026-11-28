@@ -79,7 +79,7 @@ export function PalaceEscape({ mono = false, active = true, onEvent, className }
     const canvas = canvasRef.current!; const ctx = canvas.getContext("2d")!;
     let W = makeWorld(0, 3, 3);
     let timeLeft = TOTAL_TIME, started = false, over: null | "win" | "timeout" = null, parries = 0, levelStartMax = 3;
-    let raf = 0, last = performance.now(), clock = 0;
+    let raf = 0, last = performance.now(), clock = 0, gateHintT = 0;
 
     const tile = (c: number, r: number) => (c < 0 || c >= W.cols || r < 0 ? "#" : r >= ROWS ? " " : W.grid[r][c]);
     const gateAt = (c: number, r: number) => W.gates.find((g) => g.c === c && g.r === r);
@@ -88,6 +88,7 @@ export function PalaceEscape({ mono = false, active = true, onEvent, className }
     const row = (y: number) => Math.floor(y / T);
     const groundUnder = (x: number, y: number) => solid(col(x - 5), row(y + 0.5)) || solid(col(x + 5), row(y + 0.5));
     const say = (text: string, sub?: string, t = 2) => { W.msg = { text, sub, t }; };
+    if (typeof location !== "undefined" && location.hash === "#dev") (window as unknown as { __palace?: () => World }).__palace = () => W;
 
     const isDead = () => (W.p.state as string) === "dead";
     const die = (cause: string) => {
@@ -228,7 +229,7 @@ export function PalaceEscape({ mono = false, active = true, onEvent, className }
       if (p.state === "ground") {
         for (const x of [p.x - 5, p.x + 5]) { const c = col(x), r = row(p.y + 0.5); if (tile(c, r) === "L" && !W.loose.has(`${c},${r}`)) W.loose.set(`${c},${r}`, 0); }
         const pi = W.plates.findIndex((pl) => pl.c === fc && pl.r === fr);
-        if (pi >= 0) { W.plates[pi].down = 0.3; if (W.gates[pi]) { if (W.gates[pi].timer <= 0) say("A gate grinds open…", undefined, 1.2); W.gates[pi].timer = 6.5; } }
+        if (pi >= 0) { W.plates[pi].down = 0.3; if (W.gates[pi]) { if (W.gates[pi].timer <= 0) say("A gate grinds open…", undefined, 1.2); W.gates[pi].timer = W.level === 0 ? 1e9 : 11; } }
         if (ft === "E" && Math.abs(p.x - (fc * T + 16)) < 10) { p.state = "exit"; p.climb.t = 0; p.vx = 0; say("Level complete", undefined, 1.6); }
       }
     };
@@ -288,6 +289,9 @@ export function PalaceEscape({ mono = false, active = true, onEvent, className }
         if (g.timer > 0 || (inside && g.open > 0.3)) g.open = Math.min(1, g.open + dt * 1.6); else g.open = Math.max(0, g.open - dt * 0.45);
       }
       for (const pl of W.plates) pl.down -= dt;
+      // Walking into a shut gate explains what to do, once every few seconds.
+      gateHintT -= dt;
+      for (const g of W.gates) if (g.open < 0.5 && row(p.y - 1) === g.r && Math.abs(p.x - (g.c * T + 16)) < 30 && gateHintT <= 0) { gateHintT = 6; say("The gate is shut", "Step on the floor plate to open it", 2.4); }
       for (let r = 0; r < ROWS; r++) for (let c = 0; c < W.cols; c++) if (W.grid[r][c] === "^") {
         const key = `${c},${r}`; const near = Math.abs(p.x - (c * T + 16)) < 52 && row(p.y - 1) === r;
         const v = W.spikes.get(key) ?? 0; W.spikes.set(key, near ? Math.min(1, v + dt * 8) : Math.max(0, v - dt * 1.5));
@@ -386,7 +390,9 @@ export function PalaceEscape({ mono = false, active = true, onEvent, className }
         for (let i = 0; i < 4; i++) { const sx = x + 3 + i * 7; ctx.beginPath(); ctx.moveTo(sx, y + T); ctx.lineTo(sx + 3, y + T - hgt); ctx.lineTo(sx + 6, y + T); ctx.fill(); }
       } else if (t === "p") {
         const pl = W.plates.find((q) => q.c === c && q.r === r); const down = (pl?.down ?? 0) > 0;
-        ctx.fillStyle = pal.floor; ctx.fillRect(x + 4, y + T - (down ? 2 : 4), 24, down ? 2 : 4);
+        const linked = W.gates[W.plates.findIndex((q) => q.c === c && q.r === r)];
+        if (!down && linked && linked.open < 0.5) { ctx.globalAlpha = 0.35 + 0.3 * Math.sin(clock * 5); ctx.fillStyle = pal.exit; ctx.fillRect(x + 2, y + T - 9, 28, 5); ctx.globalAlpha = 1; }
+        ctx.fillStyle = pal.floor; ctx.fillRect(x + 4, y + T - (down ? 2 : 5), 24, down ? 2 : 5);
       } else if (t === "G") {
         const g = gateAt(c, r); const hgt = T * (1 - (g?.open ?? 0));
         ctx.fillStyle = pal.floor; ctx.fillRect(x + 2, y, 28, 3);
