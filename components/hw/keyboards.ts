@@ -6,6 +6,28 @@ export interface KeyboardLayout { id: string; clusters: Cluster[]; caps: "beige"
 
 const letters = (s: string): KeyDef[] => s.split("").map((c) => [c.toUpperCase(), c]);
 const sp = (w: number): KeyDef => ["", "", w, "s"];
+
+/** Shifted glyphs. Digits and punctuation only — letters are handled separately. */
+const SHIFT: Record<string, Record<string, string>> = {
+  c64: { "1": "!", "2": "\"", "3": "#", "4": "$", "5": "%", "6": "&", "7": "'", "8": "(", "9": ")", ",": "<", ".": ">", "/": "?", ":": "[", ";": "]" },
+  s800: { "2": "\"", "7": "'", ",": "<", ".": ">", "/": "?" },
+  modelm: { "1": "!", "2": "@", "3": "#", "4": "$", "5": "%", "6": "^", "7": "&", "8": "*", "9": "(", "0": ")", "`": "~", "-": "_", "=": "+", "[": "{", "]": "}", "\\": "|", ";": ":", "'": "\"", ",": "<", ".": ">", "/": "?" },
+  classic: { "1": "!", "2": "@", "'": "\"", ";": ":", ",": "<", ".": ">", "/": "?" },
+  s500: { "1": "!", "2": "@", "'": "\"", ";": ":", ",": "<", ".": ">", "/": "?" },
+};
+SHIFT.win95 = SHIFT.modelm;
+
+/** What a drawn key should emit. C64 Shift+2 is a double quote, like the real machine. */
+export function shiftedBusKey(layout: string, busKey: string, shift: boolean, upper = false): string {
+  if (!busKey) return busKey;
+  if (shift && layout === "c64" && busKey === "ArrowDown") return "ArrowUp";
+  if (shift && layout === "c64" && busKey === "ArrowRight") return "ArrowLeft";
+  if (shift && SHIFT[layout]?.[busKey]) return SHIFT[layout][busKey];
+  if (busKey.length === 1 && /[a-z]/i.test(busKey) && (shift || upper)) return busKey.toUpperCase();
+  return busKey;
+}
+
+const c64Digit = (n: string, glyph: string): KeyDef => [`${glyph}\n${n}`, n];
 const arrowsT: Row[] = [[sp(1), ["↑", "ArrowUp"], sp(1)], [["←", "ArrowLeft"], ["↓", "ArrowDown"], ["→", "ArrowRight"]]];
 
 export const LAYOUTS: Record<string, KeyboardLayout> = {
@@ -43,13 +65,13 @@ export const LAYOUTS: Record<string, KeyboardLayout> = {
   c64: {
     id: "c64", caps: "c64", clusters: [
       { width: 17, rows: [
-        [["←", "Escape"], ...letters("1234567890"), ["+", "+"], ["-", "-"], ["£", "$"], ["CLR\nHOME", "Home", 1, "m"], ["INST\nDEL", "Backspace", 1, "m"]],
+        [["←", "Escape"], c64Digit("1", "!"), c64Digit("2", "\""), c64Digit("3", "#"), c64Digit("4", "$"), c64Digit("5", "%"), c64Digit("6", "&"), c64Digit("7", "'"), c64Digit("8", "("), c64Digit("9", ")"), ["0", "0"], ["+", "+"], ["-", "-"], ["£", "$"], ["CLR\nHOME", "Home", 1, "m"], ["INST\nDEL", "Backspace", 1, "m"]],
         [["CTRL", "Control", 1.5, "m"], ...letters("qwertyuiop"), ["@", "@"], ["*", "*"], ["↑", "^"], ["RESTORE", "Escape", 1.5, "m"]],
         [["RUN\nSTOP", "Escape", 1, "m"], ["SHIFT\nLOCK", "CapsLock", 1, "m"], ...letters("asdfghjkl"), [":", ":"], [";", ";"], ["=", "="], ["RETURN", "Enter", 2, "m"]],
         [["◆", "Meta", 1, "m"], ["SHIFT", "Shift", 1.5, "m"], ...letters("zxcvbnm"), [",", ","], [".", "."], ["/", "/"], ["SHIFT", "Shift", 1.5, "m"], ["CRSR\n⇕", "ArrowDown", 1, "m"], ["CRSR\n⇔", "ArrowRight", 1, "m"]],
         [sp(3), [" ", " ", 9], sp(5)],
       ] },
-      { width: 1.6, rows: [[["f1", "F1", 1.6, "a"]], [["f3", "F3", 1.6, "a"]], [["f5", "F5", 1.6, "a"]], [["f7", "F7", 1.6, "a"]], [sp(1.6)]] },
+      { width: 1.6, rows: [[["f1", "F1", 1.6, "a"]], [["f3", "F3", 1.6, "a"]], [["f5", "F5", 1.6, "a"]], [["f7", "F7", 1.6, "a"]], [["\"", "\"", 1.6, "q"]]] },
     ],
   },
   s800: {

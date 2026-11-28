@@ -40,7 +40,7 @@ const S800: ConsoleMachine = {
     const ready = () => { api.fresh(); api.print(S800_DIALECT.ready); };
     const basic = new Basic({
       print: (s, nl) => api.print(s, nl), clear: () => api.clear(),
-      chr: (c) => (c === 6 ? "╱" : c === 7 ? "╲" : c === 125 ? "" : c === 155 ? "\n" : String.fromCharCode(c)),
+      chr: (c) => (c === 6 ? "╱" : c === 7 ? "╲" : c === 125 ? "\x0c" : c === 155 ? "\n" : String.fromCharCode(c)),
       setcolor: (r, h, l) => {
         const c = s800Color(h, l);
         if (r === 2) api.colors({ bg: c }); else if (r === 1) api.colors({ fg: s800Color(0, l) }); else if (r === 4) api.colors({ border: c });
@@ -49,12 +49,18 @@ const S800: ConsoleMachine = {
       graphics: () => { api.clear(); api.colors({ bg: BG, fg: FG, border: "#0a0a0a" }); },
       poke: (a, v) => { if (a === 710) { api.colors({ bg: s800Color(v >> 4, v & 15) }); unlock("s800-setcolor"); } if (a === 712) api.colors({ border: s800Color(v >> 4, v & 15) }); },
     }, S800_DIALECT);
-    const runTask = (isProgram: boolean) => {
+    const runTask = () => {
       api.run(() => {
+        if (basic.waiting) return false;
         const ok = basic.step(24);
         if ((basic.printed.match(/[╲╱]/g) || []).length > 150) unlock("s800-maze");
-        return ok;
-      }, (broken) => { if (broken) { api.fresh(); api.print(`STOPPED AT LINE ${basic.lastLine ?? 0}`); unlock("s800-break"); } void isProgram; ready(); });
+        if (basic.printed.includes("HELLO")) unlock("s800-hello");
+        return ok && !basic.waiting;
+      }, (broken) => {
+        if (basic.waiting) return;
+        if (broken) { api.fresh(); api.print(`STOPPED AT LINE ${basic.lastLine ?? 0}`); unlock("s800-break"); }
+        ready();
+      });
     };
     const bootCart = () => {
       const c = env.media();
@@ -76,18 +82,19 @@ const S800: ConsoleMachine = {
         if (mode === "writer") { env.write(); return; }
         if (mode === "game") { const c = env.media(); if (c && CARTS[c].game) env.launch(CARTS[c].game!); return; }
         const line = raw.trim().toUpperCase();
+        if (basic.waiting) { if (basic.supplyInput(line) === "ok") runTask(); return; }
         if (!line) return;
         if (basic.enter(line) === "stored") return;
         if (/^(PRINT|\?)\s*"HELLO/.test(line)) unlock("s800-hello");
-        if (line === "LIST") { basic.list(); ready(); return; }
+        if (/^LIST\b/.test(line)) { basic.list(line.slice(4)); ready(); return; }
         if (line === "NEW") { basic.newProgram(); ready(); return; }
         if (line === "DOS") { unlock("s800-dos"); api.clear(); mode = "memo"; api.print("SILICON 800 COMPUTER - MEMO PAD"); api.print(""); api.print("(NO DISK DRIVE - PRESS SYSTEM RESET"); api.print(" OR CYCLE POWER TO RETURN)"); return; }
         if (line === "BYE") { api.clear(); mode = "memo"; api.print("SELF TEST - ALL SYSTEMS NOMINAL"); api.print(""); api.after(1500, bootCart); return; }
         if (line === "HELP") { api.print("TRY PRINT, LIST, RUN, NEW, SETCOLOR 2,4,2"); api.print("GRAPHICS 0, DOS, BYE"); ready(); return; }
-        if (line === "RUN") { if (!basic.start()) { ready(); return; } if (basic.program.size >= 3) unlock("s800-program"); runTask(true); return; }
-        if (basic.execDirect(line)) runTask(false); else ready();
+        if (line === "RUN") { if (!basic.start()) { ready(); return; } if (basic.program.size >= 3) unlock("s800-program"); runTask(); return; }
+        if (basic.execDirect(line)) runTask(); else ready();
       },
-      brk: () => { basic.stop(); },
+      brk: () => { if (basic.waiting) { basic.stop(); api.fresh(); api.print(`STOPPED AT LINE ${basic.lastLine ?? 0}`); unlock("s800-break"); ready(); return; } basic.stop(); },
       onWriterExit: () => { api.clear(); api.print(""); api.print("  WRITER CLOSED. YOUR FILES ARE ON DISK."); api.print(""); api.print("  PRESS RETURN TO REOPEN WRITER,"); api.print("  OR SWAP THE CARTRIDGE."); },
       onGameExit: () => { api.clear(); api.print(""); api.print("  GAME PAUSED."); api.print(""); api.print("  PRESS RETURN TO PLAY AGAIN,"); api.print("  OR SWAP THE CARTRIDGE."); },
       onMedia: (m, prev) => {

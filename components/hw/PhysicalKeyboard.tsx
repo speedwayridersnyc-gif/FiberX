@@ -1,9 +1,18 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
 import { emitKey, subscribeKeys } from "@/lib/keybus";
-import { LAYOUTS } from "./keyboards";
+import { LAYOUTS, shiftedBusKey } from "./keyboards";
 
 const norm = (k: string) => (k.length === 1 ? k.toLowerCase() : k);
+
+/** A one-character top legend (C64 Shift+2 shows ") above the unshifted face. */
+function capFace(label: string) {
+  const parts = label.split("\n");
+  if (parts.length === 2 && parts[0].length <= 2 && parts[1].length <= 3) {
+    return (<><span className="kc-shiftglyph">{parts[0]}</span><span className="kc-face">{parts[1]}</span></>);
+  }
+  return parts.map((p, i) => <span key={i}>{p}</span>);
+}
 
 /** A drawn, era-style keyboard. Tapping caps emits key events; physical presses animate the matching caps. */
 export function PhysicalKeyboard({ layout, onPress, integrated = false, upper = false }: { layout: keyof typeof LAYOUTS | string; onPress?: () => void; integrated?: boolean; upper?: boolean }) {
@@ -21,7 +30,7 @@ export function PhysicalKeyboard({ layout, onPress, integrated = false, upper = 
     if (!busKey) return;
     try { (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId); } catch {}
     if (busKey === "Shift") { const n = !shift; setShift(n); emitKey({ key: "Shift", kind: n ? "down" : "up", source: "virtual" }); onPress?.(); return; }
-    const key = busKey.length === 1 && (shift || upper) ? busKey.toUpperCase() : busKey;
+    const key = shiftedBusKey(L.id, busKey, shift, upper);
     held.current.set(e.pointerId, key);
     setDown((d) => new Set(d).add(norm(busKey)));
     emitKey({ key, kind: "down", source: "virtual", shift });
@@ -35,7 +44,7 @@ export function PhysicalKeyboard({ layout, onPress, integrated = false, upper = 
     if (shift && key.length === 1 && key !== " ") { setShift(false); emitKey({ key: "Shift", kind: "up", source: "virtual" }); }
   };
   return (
-    <div className={`pkb caps-${L.caps} ${integrated ? "integrated" : "standalone plastic"}`} role="group" aria-label="Keyboard">
+    <div className={`pkb caps-${L.caps} ${shift ? "shift-down" : ""} ${integrated ? "integrated" : "standalone plastic"}`} role="group" aria-label="Keyboard">
       <div className="pkb-deck">
         {L.clusters.map((c, ci) => (
           <div key={ci} className="pkb-cluster" style={{ flexGrow: c.width }}>
@@ -44,10 +53,10 @@ export function PhysicalKeyboard({ layout, onPress, integrated = false, upper = 
                 {row.map(([label, busKey, w = 1, kind = ""], ki) => kind === "s"
                   ? <span key={ki} className="kc-spacer" style={{ width: `${(w / c.width) * 100}%`, aspectRatio: `${w} / 1` }} />
                   : (
-                    <button key={ki} className={`kc ${kind === "m" ? "kc-mod" : kind === "a" ? "kc-acc" : ""} ${busKey === " " ? "kc-space" : ""} ${down.has(norm(busKey)) || (busKey === "Shift" && shift) ? "down" : ""}`}
-                      style={{ width: `${(w / c.width) * 100}%`, aspectRatio: `${w} / 1` }} aria-label={busKey === " " ? "Space" : label.replace("\n", " ")}
+                    <button key={ki} className={`kc ${kind === "m" ? "kc-mod" : kind === "a" ? "kc-acc" : ""} ${kind === "q" ? "kc-quote" : ""} ${busKey === " " ? "kc-space" : ""} ${down.has(norm(busKey)) || (busKey === "Shift" && shift) ? "down" : ""}`}
+                      style={{ width: `${(w / c.width) * 100}%`, aspectRatio: `${w} / 1` }} aria-label={busKey === " " ? "Space" : busKey === "\"" ? "Quote" : busKey.length === 1 ? busKey : label.replace("\n", " ")}
                       onPointerDown={(e) => press(busKey, e)} onPointerUp={(e) => release(busKey, e)} onPointerCancel={(e) => release(busKey, e)} onContextMenu={(e) => e.preventDefault()}>
-                      <span className="kc-top">{label.split("\n").map((p, i) => <span key={i}>{p}</span>)}</span>
+                      <span className="kc-top">{capFace(label)}</span>
                     </button>
                   ))}
               </div>
