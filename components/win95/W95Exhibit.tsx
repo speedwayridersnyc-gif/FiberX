@@ -18,7 +18,8 @@ import { MuseumMark } from "../MuseumMark";
 import { useScreenScale } from "../classic/screenScale";
 import { Paint } from "../classic/Paint";
 import { Minefield } from "../classic/Minefield";
-import { GameHost } from "../games/GameHost";
+import { GameHost, GameId } from "../games/GameHost";
+import { BigGame } from "../games/BigGame";
 import { BRICK_WIN } from "../s500/Brickwork";
 import { SNAKE_C64 } from "../games/Snake";
 import { W95Cmd } from "./W95Cmd";
@@ -52,7 +53,7 @@ function Icon({ glyph, label, onOpen, small }: { glyph: string; label: string; o
   );
 }
 
-function W95Window({ win, sw: SW, sh: SH, focused, onFocus, onClose, onMin, onMove, children }: { win: Win; sw: number; sh: number; focused: boolean; onFocus: () => void; onClose: () => void; onMin: () => void; onMove: (x: number, y: number) => void; children: React.ReactNode }) {
+function W95Window({ win, sw: SW, sh: SH, focused, onFocus, onClose, onMin, onMove, onBig, children }: { win: Win; sw: number; sh: number; onBig?: () => void; focused: boolean; onFocus: () => void; onClose: () => void; onMin: () => void; onMove: (x: number, y: number) => void; children: React.ReactNode }) {
   const scale = useScreenScale();
   const drag = useRef<{ sx: number; sy: number; x: number; y: number } | null>(null);
   return (
@@ -64,6 +65,7 @@ function W95Window({ win, sw: SW, sh: SH, focused, onFocus, onClose, onMin, onMo
         <span className="w95-title-icon">{META[win.app].icon}</span><span className="w95-title-text">{win.title}</span>
         <span className="w95-title-btns">
           {win.app !== "msg" && win.app !== "run" && <button className="w95-tbtn" aria-label="Minimize" onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); onMin(); }}>_</button>}
+          {onBig && <button className="w95-tbtn" aria-label="Play on the big screen" title="Big screen" onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); onBig(); }}>□</button>}
           <button className="w95-tbtn" aria-label="Close" onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); onClose(); }}>✕</button>
         </span>
       </div>
@@ -82,6 +84,7 @@ function Inner({ v }: { v: Variant }) {
   const [wallpaper, setWallpaper] = useState(v.xp ? "bliss" : v.is98 ? "clouds" : "teal");
   const [balloon, setBalloon] = useState(!!v.xp);
   const [pipes, setPipes] = useState(false);
+  const [big, setBig] = useState<number | null>(null);
   const [power, setPower] = useState(false);
   const [phase, setPhase] = useState<"off" | "bios" | "splash" | "desktop" | "closing" | "safe">("off");
   const [wins, setWins] = useState<Win[]>([]);
@@ -108,7 +111,7 @@ function Inner({ v }: { v: Variant }) {
       if (existing) { zTop.current++; setFocus(existing.id); return ws.map((w) => (w.id === existing.id ? { ...w, min: false, z: zTop.current } : w)); }
       const id = nid.current++; zTop.current++;
       const n = ws.length;
-      const nw: Win = { id, app, title: title ?? META[app].title, x: app === "msg" ? Math.round(SW / 2) - 120 : 96 + (n % 6) * 24, y: app === "msg" ? Math.round(SH / 3) : Math.max(2, Math.min(12 + (n % 6) * 20, SH - TASK - (GAME_APPS.includes(app) ? 284 : 250))), z: zTop.current, min: false, data };
+      const nw: Win = { id, app, title: title ?? META[app].title, x: app === "msg" ? Math.round(SW / 2) - 120 : isWide && GAME_APPS.includes(app) ? Math.round(SW / 2) - 234 + (n % 4) * 16 : 96 + (n % 6) * 24, y: isWide && GAME_APPS.includes(app) ? 2 : app === "msg" ? Math.round(SH / 3) : Math.max(2, Math.min(12 + (n % 6) * 20, SH - TASK - (GAME_APPS.includes(app) ? 284 : 250))), z: zTop.current, min: false, data };
       setFocus(id);
       const next = [...ws, nw];
       if (next.length >= 5) unlock("w95-multitask");
@@ -118,7 +121,7 @@ function Inner({ v }: { v: Variant }) {
     if (app === "recycle") unlock("w95-recycle");
     if (app === "clock") unlock("w95-clock");
     if (app === "browser") unlock("w98-browser");
-  }, [unlock, SW, SH]);
+  }, [unlock, SW, SH, isWide]);
   const retitle = (id: number, t: string) => setWins((ws) => ws.map((w) => (w.id === id && w.title !== t ? { ...w, title: t } : w)));
   const close = (id: number) => setWins((ws) => ws.filter((w) => w.id !== id));
   const minimize = (id: number) => { minimized.current.add(id); setWins((ws) => ws.map((w) => (w.id === id ? { ...w, min: true } : w))); setFocus(null); };
@@ -174,7 +177,7 @@ function Inner({ v }: { v: Variant }) {
       case "mine": return <div className="w95-minewrap"><Minefield onEvent={(e) => e === "win" && unlock("w95-mine")} /></div>;
       case "cmd": return <W95Cmd focused={f} unlock={unlock} hasFloppy={() => floppyRef.current} launch={launchDos} onEdit={(file) => open("notepad", file)} onExit={() => close(w.id)} />;
       case "jungle": case "palace": case "bricks": case "snake": case "paddle": case "siege": case "blocks": case "maze": case "crypt":
-        return <div className="w95-game"><GameHost game={w.app} active={f} brickTheme={BRICK_WIN} snakeTheme={SNAKE_C64} /></div>;
+        return <div className="w95-game">{big === w.id ? <div className="big-game-note">Playing on the big screen</div> : <GameHost game={w.app} active={f} brickTheme={BRICK_WIN} snakeTheme={SNAKE_C64} />}</div>;
       case "mycomp": return <div className="w95-folder w95-sunken"><Icon glyph="💾" label="3½ Floppy (A:)" onOpen={() => openDrive("a")} /><Icon glyph="🗄" label="(C:)" onOpen={() => openDrive("c")} /><Icon glyph="🖨" label="Printers" onOpen={() => errorBox("No printers are installed. This is a museum.")} /><Icon glyph="⚙" label="Control Panel" onOpen={() => open("clock")} /></div>;
       case "drivea": return <div className="w95-folder w95-sunken">
         <Icon glyph="📄" label="README.TXT" onOpen={() => { unlock("w95-readme"); open("readme", "SILICON HALL MUSEUM FLOPPY\r\n\r\nIf you can read this, drive A: works.\nThe treasure is behind the third vine in Jungle Run.", "README.TXT - Notepad"); }} />
@@ -219,7 +222,7 @@ function Inner({ v }: { v: Variant }) {
           </div>
           {pipes && <button className="w98-pipes" aria-label="Screen saver. Tap to stop." onClick={() => setPipes(false)}>{Array.from({ length: 14 }, (_, i) => <i key={i} style={{ ["--i" as string]: i }} />)}</button>}
           {wins.map((w) => (
-            <W95Window key={w.id} win={w} sw={SW} sh={SH} focused={focus === w.id} onFocus={() => focus !== w.id && raise(w.id)} onClose={() => close(w.id)} onMin={() => minimize(w.id)} onMove={(x, y) => setWins((ws) => ws.map((v) => (v.id === w.id ? { ...v, x, y } : v)))}>
+            <W95Window key={w.id} win={w} sw={SW} sh={SH} onBig={GAME_APPS.includes(w.app) ? () => setBig(w.id) : undefined} focused={focus === w.id} onFocus={() => focus !== w.id && raise(w.id)} onClose={() => close(w.id)} onMin={() => minimize(w.id)} onMove={(x, y) => setWins((ws) => ws.map((v) => (v.id === w.id ? { ...v, x, y } : v)))}>
               {body(w)}
             </W95Window>
           ))}
@@ -301,6 +304,7 @@ function Inner({ v }: { v: Variant }) {
   );
   return (
     <>
+      {big !== null && (() => { const bw = wins.find((x) => x.id === big); return bw && GAME_APPS.includes(bw.app) ? <BigGame game={bw.app as GameId} onExit={() => setBig(null)} /> : null; })()}
       <KeyBridge enabled={power} />
       <ExhibitShell aspect={1.45} title={v.title} subtitle={v.subtitle} year={v.year} theme={v.xp ? "silicon-95 w98 wxp" : v.is98 ? "silicon-95 w98" : "silicon-95"} machine={machine} controls={controls} keyboard={keyboard} wide />
     </>

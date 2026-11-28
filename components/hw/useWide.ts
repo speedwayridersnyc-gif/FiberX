@@ -34,6 +34,7 @@ export function useWide(max = 3): number {
       const scr = fit?.querySelector(".scaled-screen") as HTMLElement | null;
       const stage = ped?.querySelector(".pedestal-stage") as HTMLElement | null;
       if (!fit || !page || !ped || !scr || !stage || page.dataset.layout !== "dual") return;
+      ped.style.removeProperty("width");
       const W = fit.clientWidth, H = fit.clientHeight;
       const w1 = ped.getBoundingClientRect().width;
       const top = stage.getBoundingClientRect().top;

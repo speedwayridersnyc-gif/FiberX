@@ -559,3 +559,25 @@
 .game-lock { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 14px; text-align: center; background: #10131c; color: #e6e9f5; font: 13px/1.35 system-ui, sans-serif; }
 .game-lock b { font-size: 16px; } .game-lock span { opacity: .8; max-width: 260px; } .game-lock small { color: #f0b8a0; }
 .w95-submenu.nested { max-height: 300px; overflow-y: auto; }
+
+/* Computers and laptops (mouse or trackpad, landscape window): give the monitor most of the height,
+   the keyboard the rest. Foldables keep the real fold line (set above from the device). */
+@media (pointer: fine) and (min-aspect-ratio: 3/2) {
+  .exhibit-page[data-layout="dual"] { --top: 1.8fr; --hinge: 8px; --bot: 1fr; }
+}
+/* Widened desktops: games open big enough to play comfortably. */
+.w95-desk.is-wide .w95-game { width: 452px; height: 278px; }
+.g3-desk.is-wide .w95-game { width: 440px; height: 272px; }
+/* Stretched keys: fixed label padding (percent padding follows the key's width and made the space bar balloon). */
+.exhibit-page[data-layout="dual"] .tabletop-kb .pkb.standalone .kc-top { padding: 4px 7px; overflow: hidden; }
+
+/* Big-screen game: fills the display area outside the monitor. */
+.half-machine, .machine-fit { position: relative; }
+.big-game { position: absolute; inset: 0; z-index: 9999; display: flex; flex-direction: column; background: #05070c; }
+.big-game-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 10px; color: #e6e9f5; font-size: 14px; }
+.big-game-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 0 8px 8px; }
+.big-game-stage > * { width: 100%; height: 100%; }
+.big-game-note { width: 100%; height: 100%; display: grid; place-items: center; color: #9fb0c8; font: 12px/1.3 system-ui, sans-serif; background: #000; }
+.g3-big { font: inherit; font-size: 12px; width: 18px; height: 14px; padding: 0; border: 1px solid #000; background: linear-gradient(135deg, #fff, #aaa); cursor: pointer; flex: none; line-height: 1; }
+.big-game .big-game-stage > * { display: flex; align-items: center; justify-content: center; }
+.big-game .big-game-stage canvas { width: auto !important; height: auto !important; max-width: 100% !important; max-height: 100% !important; aspect-ratio: auto; object-fit: contain; }

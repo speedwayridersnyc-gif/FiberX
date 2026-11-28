@@ -14,6 +14,7 @@ import { useScreenScale } from "../classic/screenScale";
 import { Paint } from "../classic/Paint";
 import { Minefield } from "../classic/Minefield";
 import { GameHost, GameId } from "../games/GameHost";
+import { BigGame } from "../games/BigGame";
 import { BRICK_WIN } from "../s500/Brickwork";
 import { SNAKE_C64 } from "../games/Snake";
 import { Editor } from "../editor/Editor";
@@ -34,7 +35,7 @@ interface Win { id: number; app: App; title: string; x: number; y: number; z: nu
 const TITLES: Record<string, string> = { hd: "Hall HD", cd: "Museum CD", trash: "Trash", text: "untitled", paint: "Paint", mine: "Minefield", flavors: "Flavours", about: "About This Computer", note: "Note" };
 const PALETTE = ["#ffffff", "#000000", "#888888", "#dd0000", "#ff7a00", "#ffd800", "#1fb000", "#00a0a8", "#0044dd", "#7a2fd0", "#e040a0", "#8a5a2a"];
 
-function G3Window({ win, sw, sh: SH, focused, onFocus, onClose, onMove, children }: { win: Win; sw: number; sh: number; focused: boolean; onFocus: () => void; onClose: () => void; onMove: (x: number, y: number) => void; children: React.ReactNode }) {
+function G3Window({ win, sw, sh: SH, focused, onFocus, onClose, onMove, onBig, children }: { win: Win; sw: number; sh: number; onBig?: () => void; focused: boolean; onFocus: () => void; onClose: () => void; onMove: (x: number, y: number) => void; children: React.ReactNode }) {
   const scale = useScreenScale();
   const drag = useRef<{ sx: number; sy: number; x: number; y: number } | null>(null);
   return (
@@ -45,6 +46,7 @@ function G3Window({ win, sw, sh: SH, focused, onFocus, onClose, onMove, children
         onPointerUp={() => (drag.current = null)}>
         <button className="g3-close" aria-label="Close" onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); onClose(); }} />
         <span className="g3-stripes" /><span className="g3-title-text">{win.title}</span><span className="g3-stripes" />
+        {onBig && <button className="g3-big" aria-label="Play on the big screen" title="Big screen" onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); onBig(); }}>⤢</button>}
       </div>
       <div className="g3-body">{children}</div>
     </div>
@@ -71,6 +73,7 @@ function Inner() {
   const [strip, setStrip] = useState(true);
   const [puck, setPuck] = useState(0);
   const [clock, setClock] = useState("");
+  const [big, setBig] = useState<number | null>(null);
   const tried = useRef(new Set<number>([0]));
   const colors = useRef(new Set<number>());
   const stripMoves = useRef(0);
@@ -88,14 +91,14 @@ function Inner() {
       z.current++;
       if (existing) { setFocus(existing.id); return ws.map((w) => (w.id === existing.id ? { ...w, z: z.current } : w)); }
       const id = nid.current++; const n = ws.length;
-      const next = [...ws, { id, app, title: title ?? TITLES[app] ?? GAMES.find((g) => g[0] === app)?.[1] ?? app, x: 60 + (n % 6) * 26, y: Math.max(BAR + 4, Math.min(BAR + 14 + (n % 6) * 20, SH - 292)), z: z.current, data }];
+      const next = [...ws, { id, app, title: title ?? TITLES[app] ?? GAMES.find((g) => g[0] === app)?.[1] ?? app, x: isWide && GAMES.some((g) => g[0] === app) ? Math.round(SW / 2) - 230 : 60 + (n % 6) * 26, y: isWide && GAMES.some((g) => g[0] === app) ? BAR + 2 : Math.max(BAR + 4, Math.min(BAR + 14 + (n % 6) * 20, SH - 292)), z: z.current, data }];
       setFocus(id);
       if (next.length >= 4) unlock("g3-windows");
       return next;
     });
     if (app === "about") unlock("g3-about");
     if (GAMES.some((g) => g[0] === app)) unlock("g3-game");
-  }, [unlock, SH]);
+  }, [unlock, SH, SW, isWide]);
   const close = (id: number) => { setWins((ws) => ws.filter((w) => w.id !== id)); setFocus((f) => (f === id ? null : f)); };
   const raise = (id: number) => { z.current++; setFocus(id); setMenu(null); setWins((ws) => ws.map((w) => (w.id === id ? { ...w, z: z.current } : w))); };
   const retitle = (id: number, t: string) => setWins((ws) => ws.map((w) => (w.id === id && w.title !== t ? { ...w, title: t } : w)));
@@ -136,7 +139,7 @@ function Inner() {
       case "text": return <Editor theme="win" disk="silicon-gumdrop" focused={f} width={420} height={260} onTitle={(t) => retitle(w.id, t.replace(" - WritePad", ""))} unlock={(k) => unlock(`g3-write-${k}`)} />;
       case "paint": return <div className="w95-paintwrap"><Paint width={360} height={220} theme="win" palette={PALETTE} onPaint={(i) => { if (i.color !== undefined) { colors.current.add(i.color); if (colors.current.size >= 3) unlock("g3-paint"); } }} /></div>;
       case "mine": return <div className="w95-minewrap"><Minefield onEvent={(e) => e === "win" && unlock("g3-mine")} /></div>;
-      default: return <div className="w95-game"><GameHost game={w.app as GameId} active={f} brickTheme={BRICK_WIN} snakeTheme={SNAKE_C64} /></div>;
+      default: return <div className="w95-game">{big === w.id ? <div className="big-game-note">Playing on the big screen</div> : <GameHost game={w.app as GameId} active={f} brickTheme={BRICK_WIN} snakeTheme={SNAKE_C64} />}</div>;
     }
   };
 
@@ -160,7 +163,7 @@ function Inner() {
             <FIcon glyph="🗑" label="Trash" onOpen={() => open("trash")} />
           </div>
           {wins.map((w) => (
-            <G3Window key={w.id} win={w} sw={SW} sh={SH} focused={focus === w.id} onFocus={() => focus !== w.id && raise(w.id)} onClose={() => close(w.id)} onMove={(x, y) => setWins((ws) => ws.map((q) => (q.id === w.id ? { ...q, x, y } : q)))}>{body(w)}</G3Window>
+            <G3Window key={w.id} win={w} sw={SW} sh={SH} onBig={GAMES.some((g) => g[0] === w.app) ? () => setBig(w.id) : undefined} focused={focus === w.id} onFocus={() => focus !== w.id && raise(w.id)} onClose={() => close(w.id)} onMove={(x, y) => setWins((ws) => ws.map((q) => (q.id === w.id ? { ...q, x, y } : q)))}>{body(w)}</G3Window>
           ))}
           <div className={`g3-strip ${strip ? "" : "tucked"}`}>
             {strip && <><button title="Next flavour" onClick={() => pick((flavor + 1) % FLAVORS.length)}>🍬</button><button title={cd === "in" ? "Eject CD" : "Insert CD"} onClick={toggleCd}>💿</button><button title="New document" onClick={() => open("text")}>📝</button></>}
@@ -200,6 +203,7 @@ function Inner() {
   );
   return (
     <>
+      {big !== null && (() => { const bw = wins.find((x) => x.id === big); return bw && GAMES.some((g) => g[0] === bw.app) ? <BigGame game={bw.app as GameId} onExit={() => setBig(null)} /> : null; })()}
       <KeyBridge enabled={phase === "desktop"} />
       <ExhibitShell aspect={1.12} title="iMac G3" subtitle="Apple translucent all-in-one · 1998" year="1998 · translucent all-in-one" theme="g3" machine={machine} controls={controls}
         keyboard={<div className="classic-kb-wrap"><PhysicalKeyboard layout="classic" /></div>} />
