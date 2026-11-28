@@ -9,12 +9,13 @@ import { LunarSiege } from "./LunarSiege";
 import { BlockDrop } from "./BlockDrop";
 import { BugHunt } from "./BugHunt";
 import { CryptRun } from "./CryptRun";
+import { RockStorm } from "./RockStorm";
 import { useUnlock } from "@/lib/unlock";
 
-export type GameId = "palace" | "jungle" | "snake" | "bricks" | "paddle" | "siege" | "blocks" | "maze" | "crypt";
+export type GameId = "palace" | "jungle" | "snake" | "bricks" | "paddle" | "siege" | "blocks" | "maze" | "crypt" | "rocks";
 /** Games that come with the one-time museum unlock. */
 export const PREMIUM_GAMES = new Set<GameId>(["blocks", "maze", "crypt"]);
-export const GAME_TITLES: Record<GameId, string> = { palace: "Palace Escape", jungle: "Jungle Run", snake: "Snake", bricks: "Bricks", paddle: "Paddle", siege: "Lunar Siege", blocks: "Block Drop", maze: "Bug Hunt", crypt: "Crypt Run" };
+export const GAME_TITLES: Record<GameId, string> = { palace: "Palace Escape", jungle: "Jungle Run", snake: "Snake", bricks: "Bricks", paddle: "Paddle", siege: "Lunar Siege", blocks: "Block Drop", maze: "Bug Hunt", crypt: "Crypt Run", rocks: "Rock Storm" };
 
 export function useGameSecrets() {
   const sec = useOptionalSecrets();
@@ -51,5 +52,6 @@ export function GameHost({ game, active, mono = false, snakeTheme = SNAKE_C64, b
     case "blocks": return <BlockDrop active={active} />;
     case "maze": return <BugHunt active={active} />;
     case "crypt": return <CryptRun active={active} />;
+    case "rocks": return <RockStorm active={active} />;
   }
 }

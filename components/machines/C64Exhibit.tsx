@@ -14,6 +14,7 @@ const DISK: { name: string; type: string; blocks: number; game?: GameId | "write
   { name: "PALACE ESCAPE", type: "PRG", blocks: 64, game: "palace" as GameId },
   { name: "PADDLE", type: "PRG", blocks: 9, game: "paddle" as GameId },
   { name: "LUNAR SIEGE", type: "PRG", blocks: 21, game: "siege" as GameId },
+  { name: "ROCK STORM", type: "PRG", blocks: 26, game: "rocks" as GameId },
   { name: "README", type: "SEQ", blocks: 1 },
 ];
 
@@ -48,7 +49,7 @@ const C64: ConsoleMachine = {
     const load = (raw: string) => {
       const m = raw.match(/^LOAD\s*"([^"]*)"?\s*(?:,\s*(\d+))?\s*(?:,\s*(\d+))?/);
       if (!m) { api.print(C64_DIALECT.error("syntax")); ready(); return; }
-      const name = m[1], dev = m[2] ? parseInt(m[2]) : 1;
+      const name = m[1], dev = m[2] ? parseInt(m[2]) : env.media() ? 8 : 1; // with a disk in the drive, LOAD"NAME" reads it
       if (dev === 1) { api.print(""); api.print("PRESS PLAY ON TAPE"); api.after(1600, () => { api.print("?TAPE DECK NOT CONNECTED"); ready(); }); return; }
       if (dev !== 8) { api.print(C64_DIALECT.error("device not present")); ready(); return; }
       if (!env.media()) { api.print(""); api.print("SEARCHING FOR " + name); api.after(700, () => { api.print(C64_DIALECT.error("device not present")); unlock("c64-nodisk"); ready(); }); return; }

@@ -80,3 +80,12 @@ export const LAYOUTS: Record<string, KeyboardLayout> = {
   },
 };
 LAYOUTS.win95 = { ...LAYOUTS.modelm, id: "win95", caps: "beige", clusters: [{ ...LAYOUTS.modelm.clusters[0], rows: [...LAYOUTS.modelm.clusters[0].rows.slice(0, 5), [["Ctrl", "Control", 1.25, "m"], ["▣", "Meta", 1.25, "m"], ["Alt", "Alt", 1.25, "m"], [" ", " ", 6.25], ["Alt", "Alt", 1.25, "m"], ["▣", "Meta", 1.25, "m"], ["☰", "ContextMenu", 1.25, "m"], ["Ctrl", "Control", 1.25, "m"]]] }, ...LAYOUTS.modelm.clusters.slice(1)] };
+
+/** What each key types with Shift held, per machine. Shown as the upper legend on the cap. */
+const pairs = (s: string): Record<string, string> => { const m: Record<string, string> = {}; for (const p of s.split(" ")) m[p[0]] = p.slice(1); return m; };
+const US_SHIFT = pairs("`~ 1! 2@ 3# 4$ 5% 6^ 7& 8* 9( 0) -_ =+ [{ ]} \\| ;: '\" ,< .> /?");
+export const SHIFT_MAPS: Record<string, Record<string, string>> = {
+  classic: US_SHIFT, s500: US_SHIFT, modelm: US_SHIFT, win95: US_SHIFT,
+  c64: pairs("1! 2\" 3# 4$ 5% 6& 7' 8( 9) ,< .> /? :[ ;]"),
+  s800: pairs("1! 2\" 3# 4$ 5% 6& 7' 8@ 9( 0) -_ =| ;: +\\ *^ ,[ .] /?"),
+};
