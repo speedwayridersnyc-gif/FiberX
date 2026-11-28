@@ -71,9 +71,9 @@ export function Paddle({ active = true, mono = false, onEvent, colors }: { activ
         if (keys.has("k") || keys.has("ArrowDown")) p2 += sp;
         if (paddleInput.p2 !== null) p2 += (paddleInput.p2 * H - p2) * Math.min(1, dt * 18);
       } else {
-        const ai = CPU[diff]; cpuT -= dt;
-        if (cpuT <= 0) { cpuT = ai.react; cpuAim = vx > 0 ? by + (Math.random() - 0.5) * ai.err * 2 : H / 2; }
-        const d = cpuAim - p2; p2 += Math.sign(d) * Math.min(Math.abs(d), ai.speed * dt);
+        const cpu = CPU[diff]; cpuT -= dt;
+        if (cpuT <= 0) { cpuT = cpu.react; cpuAim = vx > 0 ? by + (Math.random() - 0.5) * cpu.err * 2 : H / 2; }
+        const d = cpuAim - p2; p2 += Math.sign(d) * Math.min(Math.abs(d), cpu.speed * dt);
       }
       p1 = clamp(p1); p2 = clamp(p2);
       if (serveT > 0) { serveT -= dt; return; }

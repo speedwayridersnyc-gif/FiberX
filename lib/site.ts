@@ -5,7 +5,7 @@ export const SITE = {
   supportEmail: "phill@fiberxinternet.com",
   url: "https://speedwayridersnyc-gif.github.io/FiberX/",
   /** Shown as the "last updated" date on the policy pages. */
-  policiesUpdated: "November 2, 2026",
+  policiesUpdated: "November 27, 2026",
   /** Governing law for the terms of use. */
   jurisdiction: "the State of Texas, United States",
 };

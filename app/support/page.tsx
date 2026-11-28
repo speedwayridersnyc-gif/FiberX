@@ -36,6 +36,12 @@ export default function SupportPage() {
       <h3>My "printed" documents: where do they go?</h3>
       <p>Printing inside an exhibit saves an image (or a text file) to your device, the same way a download would. Look in your Downloads or Files app.</p>
 
+      <h3>What is free, and what does the unlock include?</h3>
+      <p>On iPhone and iPad, the Macintosh, Commodore 64 and Windows 95 are free to play. A one-time purchase, <strong>Unlock the Whole Museum</strong>, opens every other machine and the bonus games (Block Drop, Bug Hunt and Crypt Run), plus any machine added later. There is no subscription. The website version is free to play.</p>
+
+      <h3>I bought the unlock on another device. How do I get it back?</h3>
+      <p>Open any locked machine and press <strong>Restore purchase</strong>. Make sure you are signed in to the App Store with the same Apple Account you used to buy it. Restoring is free.</p>
+
       <h3>Refunds</h3>
       <p>The mobile apps are sold through the Apple App Store and Google Play, so refunds go through the store you bought from: Apple's "Report a Problem" page for the App Store, or the order history in the Google Play app. If you are having trouble, email us and we will point you to the right place.</p>
 
@@ -43,7 +49,7 @@ export default function SupportPage() {
       <p>Try reloading the page or restarting the app first. If the problem continues, email us with the exhibit name and your device model and we will look into it.</p>
 
       <h2>Privacy</h2>
-      <p>The app collects no personal data. Our <Link href="/privacy">privacy policy</Link> explains the small amount it keeps on your device.</p>
+      <p>The app collects no personal data, and purchases are handled by Apple. Our <Link href="/privacy">privacy policy</Link> explains the small amount it keeps on your device.</p>
     </InfoPage>
   );
 }
