@@ -31,7 +31,7 @@ export default function TermsPage() {
       <p>We may update the app and these terms from time to time. The date at the top shows when the terms last changed. Continuing to use the app after a change means you accept the new terms.</p>
 
       <h2>8. App stores</h2>
-      <p>If you bought the app, or the in-app unlock, from the Apple App Store or Google Play, the store's own terms also apply to the purchase, and refunds are handled under the store's refund policy. Apple and Google are not parties to these terms and are not responsible for the app or for support.</p>
+      <p>If you bought the app from the Apple App Store or Google Play, the store's own terms also apply to the purchase, and refunds are handled under the store's refund policy. Apple and Google are not parties to these terms and are not responsible for the app or for support.</p>
 
       <h2>9. Governing law</h2>
       <p>These terms are governed by the laws of {SITE.jurisdiction}, without regard to conflict-of-law rules.</p>

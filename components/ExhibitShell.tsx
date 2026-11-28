@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
+import { Capacitor } from "@capacitor/core";
 import { useSecrets } from "@/lib/secrets/SecretsProvider";
 import { BackToHall } from "./BackToHall";
 import { SecretsPanel } from "./SecretsPanel";
@@ -43,11 +44,14 @@ export function ExhibitShell({ title, subtitle, machine, controls, theme, keyboa
     return () => window.removeEventListener("nativefold", on);
   }, []);
   useEffect(() => { if (fold?.orientation === "horizontal" && fold.state === "half-opened") setLayout("dual"); }, [fold]);
+  // The store apps keep the layout and monitor sizes they were approved with; the website gets the widened look.
+  const [look, setLook] = useState<"wide" | "classic">("wide");
+  useEffect(() => { if (Capacitor.isNativePlatform()) setLook("classic"); }, []);
   // Never let the machine spill past the top of its area: if the monitor and case are taller than the
   // space (wide desktop windows, short laptop screens), shrink the whole rig until it fits.
   useEffect(() => {
     const fit = document.querySelector(".machine-fit") as HTMLElement | null;
-    if (!fit) return;
+    if (!fit || look === "classic") return;
     let raf = 0;
     const guard = () => {
       cancelAnimationFrame(raf);
@@ -79,7 +83,7 @@ export function ExhibitShell({ title, subtitle, machine, controls, theme, keyboa
     const mo = new MutationObserver(guard); mo.observe(fit, { attributes: true, attributeFilter: ["style"] });
     const t = setTimeout(guard, 1200);
     return () => { ro.disconnect(); mo.disconnect(); cancelAnimationFrame(raf); clearTimeout(t); };
-  }, [layout]);
+  }, [layout, look]);
   const foldVars: Record<string, string> = fold?.orientation === "horizontal" && layout === "dual"
     ? { "--top": `${Math.max(0, fold.top)}px`, "--hinge": `${Math.max(fold.height, fold.occlusion === "full" ? 12 : 0)}px`, "--bot": "1fr" } : {};
   const toggle = () => { const v = layout === "dual" ? "single" : "dual"; setLayout(v); localStorage.setItem(KEY, v); };
@@ -103,7 +107,7 @@ export function ExhibitShell({ title, subtitle, machine, controls, theme, keyboa
     </header>
   );
   return (
-    <main className={`exhibit-page theme-${theme}`} data-layout={layout} data-keys={keys} data-posture={fold?.state === "half-opened" ? "folded" : posture} data-native-fold={fold ? fold.orientation : undefined} style={{ ["--rig-aspect" as string]: aspect, ...foldVars }}>
+    <main className={`exhibit-page theme-${theme}`} data-look={look} data-layout={layout} data-keys={keys} data-posture={fold?.state === "half-opened" ? "folded" : posture} data-native-fold={fold ? fold.orientation : undefined} style={{ ["--rig-aspect" as string]: aspect, ...foldVars }}>
       {layout === "single" && bar}
       <div className="exhibit-split">
         <section className="half half-machine" aria-label="Display (top screen)">

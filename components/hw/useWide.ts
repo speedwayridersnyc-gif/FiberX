@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { Capacitor } from "@capacitor/core";
 
 /**
  * Widescreen factor for the two-screen layout. In "dual" mode the top screen is much wider than a 4:3 monitor,
@@ -15,7 +16,7 @@ export function useWide(max = 3): number {
   useEffect(() => {
     const fit = document.querySelector(".machine-fit") as HTMLElement | null;
     const page = fit?.closest(".exhibit-page") as HTMLElement | null;
-    if (!fit || !page) return;
+    if (!fit || !page || Capacitor.isNativePlatform()) return;
     let w = 0, h = 0;
     const again = () => {
       if (fit.clientWidth === w && fit.clientHeight === h && page.dataset.layout === fit.dataset.wideFor) return;
@@ -27,6 +28,7 @@ export function useWide(max = 3): number {
     return () => { ro.disconnect(); mo.disconnect(); fit.style.removeProperty("--rig-aspect"); };
   }, []);
   useEffect(() => {
+    if (Capacitor.isNativePlatform()) return;
     const id = requestAnimationFrame(() => {
       const fit = document.querySelector(".machine-fit") as HTMLElement | null;
       const page = fit?.closest(".exhibit-page") as HTMLElement | null;

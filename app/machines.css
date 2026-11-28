@@ -498,23 +498,23 @@
 .exhibit-page.theme-g3[data-layout="dual"] .g3-power { width: 2%; bottom: 1.4%; right: 3%; }
 
 /* Two-screen layout: slimmer all-in-one cases so the widened picture gets the height. */
-.exhibit-page.theme-classic[data-layout="dual"] .crt-built-in .crt-shell { padding: 1.4% 2.4% 0; border-radius: 12px 12px 6px 6px; }
-.exhibit-page.theme-classic[data-layout="dual"] .classic-chin-inner { padding: .8% 2% 1.2%; }
-.exhibit-page.theme-classic[data-layout="dual"] .classic-chin { height: auto; }
+.exhibit-page.theme-classic[data-look="wide"][data-layout="dual"] .crt-built-in .crt-shell { padding: 1.4% 2.4% 0; border-radius: 12px 12px 6px 6px; }
+.exhibit-page.theme-classic[data-look="wide"][data-layout="dual"] .classic-chin-inner { padding: .8% 2% 1.2%; }
+.exhibit-page.theme-classic[data-look="wide"][data-layout="dual"] .classic-chin { height: auto; }
 
 /* Two-screen layout: the keyboard fills the bottom screen edge to edge. Keys stretch wider than square
    so they are bigger targets; power, media and the mouse pad sit in a strip underneath (scroll for more). */
-.exhibit-page[data-layout="dual"] .tabletop-kb { width: min(100%, calc(var(--kb-aspect, 2.55) * (100cqh - 58px))); }
-.exhibit-page[data-layout="dual"] .tabletop-kb:has(> div > .pkb.standalone) { width: 100%; height: calc(100cqh - 62px); min-height: 120px; flex: 0 0 auto; }
-.exhibit-page[data-layout="dual"] .tabletop-kb > div:has(> .pkb.standalone) { width: 100%; height: 100%; }
-.exhibit-page[data-layout="dual"] .tabletop-kb .pkb.standalone { max-width: none; width: 100%; height: 100%; display: flex; flex-direction: column; padding: 1.2% 1.4% 1.6%; }
-.exhibit-page[data-layout="dual"] .tabletop-kb .pkb.standalone .pkb-deck { flex: 1 1 auto; min-height: 0; padding: .8%; gap: 1.6%; }
-.exhibit-page[data-layout="dual"] .tabletop-kb .pkb.standalone .pkb-cluster { justify-content: stretch; }
-.exhibit-page[data-layout="dual"] .tabletop-kb .pkb.standalone .pkb-row { flex: 1 1 0; min-height: 0; }
-.exhibit-page[data-layout="dual"] .tabletop-kb .pkb.standalone .kc, .exhibit-page[data-layout="dual"] .tabletop-kb .pkb.standalone .kc-spacer { aspect-ratio: auto !important; height: 100%; }
-.exhibit-page[data-layout="dual"] .tabletop-kb .pkb.standalone .kc-top { font-size: clamp(8px, 1.45vw, 15px); }
-.exhibit-page[data-layout="dual"] .tabletop-kb .pkb.standalone .kc-mod .kc-top, .exhibit-page[data-layout="dual"] .tabletop-kb .pkb.standalone .kc-acc .kc-top { font-size: clamp(7px, 1.1vw, 12px); }
-.exhibit-page[data-layout="dual"] .half-controls { padding: 6px 6px 8px; gap: 6px; }
+.exhibit-page[data-look="wide"][data-layout="dual"] .tabletop-kb { width: min(100%, calc(var(--kb-aspect, 2.55) * (100cqh - 58px))); }
+.exhibit-page[data-look="wide"][data-layout="dual"] .tabletop-kb:has(> div > .pkb.standalone) { width: 100%; height: calc(100cqh - 62px); min-height: 120px; flex: 0 0 auto; }
+.exhibit-page[data-look="wide"][data-layout="dual"] .tabletop-kb > div:has(> .pkb.standalone) { width: 100%; height: 100%; }
+.exhibit-page[data-look="wide"][data-layout="dual"] .tabletop-kb .pkb.standalone { max-width: none; width: 100%; height: 100%; display: flex; flex-direction: column; padding: 1.2% 1.4% 1.6%; }
+.exhibit-page[data-look="wide"][data-layout="dual"] .tabletop-kb .pkb.standalone .pkb-deck { flex: 1 1 auto; min-height: 0; padding: .8%; gap: 1.6%; }
+.exhibit-page[data-look="wide"][data-layout="dual"] .tabletop-kb .pkb.standalone .pkb-cluster { justify-content: stretch; }
+.exhibit-page[data-look="wide"][data-layout="dual"] .tabletop-kb .pkb.standalone .pkb-row { flex: 1 1 0; min-height: 0; }
+.exhibit-page[data-look="wide"][data-layout="dual"] .tabletop-kb .pkb.standalone .kc, .exhibit-page[data-look="wide"][data-layout="dual"] .tabletop-kb .pkb.standalone .kc-spacer { aspect-ratio: auto !important; height: 100%; }
+.exhibit-page[data-look="wide"][data-layout="dual"] .tabletop-kb .pkb.standalone .kc-top { font-size: clamp(8px, 1.45vw, 15px); }
+.exhibit-page[data-look="wide"][data-layout="dual"] .tabletop-kb .pkb.standalone .kc-mod .kc-top, .exhibit-page[data-look="wide"][data-layout="dual"] .tabletop-kb .pkb.standalone .kc-acc .kc-top { font-size: clamp(7px, 1.1vw, 12px); }
+.exhibit-page[data-look="wide"][data-layout="dual"] .half-controls { padding: 6px 6px 8px; gap: 6px; }
 
 /* ---------- Windows XP skin (on top of the 95/98 desktop) ---------- */
 .w95-desk.wp-bliss { background: radial-gradient(ellipse 26% 9% at 22% 20%, rgba(255,255,255,.9), transparent), radial-gradient(ellipse 20% 7% at 62% 12%, rgba(255,255,255,.8), transparent), radial-gradient(ellipse 24% 8% at 84% 30%, rgba(255,255,255,.75), transparent), radial-gradient(ellipse 75% 46% at 30% 108%, #5cae2e 0 62%, transparent 63%), radial-gradient(ellipse 80% 40% at 85% 112%, #3f8f24 0 62%, transparent 63%), linear-gradient(180deg, #2a6fd6 0%, #6fb0f0 48%, #cfe6fa 66%, #7cc242 67%); }
@@ -537,15 +537,15 @@
 .wxp .w95-splash-bar { left: 50%; width: 120px; margin-left: -60px; bottom: 22%; height: 10px; border: 1px solid #888; border-radius: 3px; background: linear-gradient(90deg, transparent 0 30%, #2a5fd8 30% 36%, transparent 36% 40%, #2a5fd8 40% 46%, transparent 46% 50%, #2a5fd8 50% 56%, transparent 56%) 0 0 / 200% 100%; }
 .wxp-balloon { position: absolute; right: 8px; bottom: 36px; z-index: 9400; width: 210px; text-align: left; font: inherit; padding: 6px 9px; border: 1px solid #000; border-radius: 7px; background: #ffffe1; cursor: pointer; display: flex; flex-direction: column; gap: 2px; box-shadow: 2px 2px 4px rgba(0,0,0,.4); }
 /* Widened picture tubes: gentle corners so the corners of the desktop (Start button, clock, menus) stay visible and tappable. */
-.exhibit-page[data-layout="dual"] .crt-glass { border-radius: 14px / 16px; }
-.exhibit-page[data-layout="dual"] .crt-bezel { padding: 1.1%; }
+.exhibit-page[data-look="wide"][data-layout="dual"] .crt-glass { border-radius: 14px / 16px; }
+.exhibit-page[data-look="wide"][data-layout="dual"] .crt-bezel { padding: 1.1%; }
 
 /* Widened screens: bigger desktop icons (the whole desktop is already drawn larger). */
 .w95-desk.is-wide .w95-desk-icons { zoom: 1.3; }
 .g3-desk.is-wide .g3-desk-icons { zoom: 1.25; gap: 6px; top: 24px; }
 .g3-desk.is-wide .g3-menubar, .g3-desk.is-wide .g3-strip { zoom: 1.15; }
-.exhibit-page[data-layout="dual"] .classic-screen .desk-icons, .exhibit-page[data-layout="dual"] .bench .desk-icons { zoom: 1.35; }
-.exhibit-page[data-layout="dual"] .classic-screen .menubar { zoom: 1.25; }
+.exhibit-page[data-look="wide"][data-layout="dual"] .classic-screen .desk-icons, .exhibit-page[data-look="wide"][data-layout="dual"] .bench .desk-icons { zoom: 1.35; }
+.exhibit-page[data-look="wide"][data-layout="dual"] .classic-screen .menubar { zoom: 1.25; }
 
 /* One-time unlock */
 .badge-lock { background: rgba(214, 170, 82, .16); color: #e9c46a; border: 1px solid rgba(214, 170, 82, .5); }
@@ -563,13 +563,13 @@
 /* Computers and laptops (mouse or trackpad, landscape window): give the monitor most of the height,
    the keyboard the rest. Foldables keep the real fold line (set above from the device). */
 @media (pointer: fine) and (min-aspect-ratio: 3/2) {
-  .exhibit-page[data-layout="dual"] { --top: 1.8fr; --hinge: 8px; --bot: 1fr; }
+  .exhibit-page[data-look="wide"][data-layout="dual"] { --top: 1.8fr; --hinge: 8px; --bot: 1fr; }
 }
 /* Widened desktops: games open big enough to play comfortably. */
 .w95-desk.is-wide .w95-game { width: 452px; height: 278px; }
 .g3-desk.is-wide .w95-game { width: 440px; height: 272px; }
 /* Stretched keys: fixed label padding (percent padding follows the key's width and made the space bar balloon). */
-.exhibit-page[data-layout="dual"] .tabletop-kb .pkb.standalone .kc-top { padding: 4px 7px; overflow: hidden; }
+.exhibit-page[data-look="wide"][data-layout="dual"] .tabletop-kb .pkb.standalone .kc-top { padding: 4px 7px; overflow: hidden; }
 
 /* Big-screen game: fills the display area outside the monitor. */
 .half-machine, .machine-fit { position: relative; }

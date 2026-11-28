@@ -13,7 +13,6 @@
     "@capacitor/android": "^7.6.10",
     "@capacitor/core": "^7.6.10",
     "@capacitor/ios": "^7.6.10",
-    "@capgo/native-purchases": "^7.19.3",
     "next": "15.5.4",
     "react": "19.1.1",
     "react-dom": "19.1.1"
