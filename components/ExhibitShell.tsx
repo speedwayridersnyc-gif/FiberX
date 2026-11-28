@@ -43,6 +43,43 @@ export function ExhibitShell({ title, subtitle, machine, controls, theme, keyboa
     return () => window.removeEventListener("nativefold", on);
   }, []);
   useEffect(() => { if (fold?.orientation === "horizontal" && fold.state === "half-opened") setLayout("dual"); }, [fold]);
+  // Never let the machine spill past the top of its area: if the monitor and case are taller than the
+  // space (wide desktop windows, short laptop screens), shrink the whole rig until it fits.
+  useEffect(() => {
+    const fit = document.querySelector(".machine-fit") as HTMLElement | null;
+    if (!fit) return;
+    let raf = 0;
+    const guard = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const ped = fit.querySelector(".pedestal") as HTMLElement | null;
+        if (!ped) return;
+        ped.style.removeProperty("width");
+        const top = fit.getBoundingClientRect().top, room = fit.clientHeight;
+        const span = () => {
+          let hi = Infinity, lo = -Infinity;
+          for (const c of Array.from(ped.children)) {
+            if (c.classList.contains("spotlight")) continue;
+            const r = c.getBoundingClientRect();
+            if (r.height > 0) { hi = Math.min(hi, r.top); lo = Math.max(lo, r.bottom); }
+          }
+          return { hi, need: lo - hi };
+        };
+        // The rig's height follows its width, so narrowing it by the overflow ratio makes it fit.
+        // Repeat a few times because bezels and stands do not scale exactly with width.
+        for (let i = 0; i < 4 && room > 40; i++) {
+          const { hi, need } = span();
+          if (!(hi < top - 1) || need <= 0) break;
+          ped.style.width = `${Math.floor(ped.getBoundingClientRect().width * Math.max(0.3, (room - 4) / need))}px`;
+        }
+      });
+    };
+    guard();
+    const ro = new ResizeObserver(guard); ro.observe(fit);
+    const mo = new MutationObserver(guard); mo.observe(fit, { attributes: true, attributeFilter: ["style"] });
+    const t = setTimeout(guard, 1200);
+    return () => { ro.disconnect(); mo.disconnect(); cancelAnimationFrame(raf); clearTimeout(t); };
+  }, [layout]);
   const foldVars: Record<string, string> = fold?.orientation === "horizontal" && layout === "dual"
     ? { "--top": `${Math.max(0, fold.top)}px`, "--hinge": `${Math.max(fold.height, fold.occlusion === "full" ? 12 : 0)}px`, "--bot": "1fr" } : {};
   const toggle = () => { const v = layout === "dual" ? "single" : "dual"; setLayout(v); localStorage.setItem(KEY, v); };
