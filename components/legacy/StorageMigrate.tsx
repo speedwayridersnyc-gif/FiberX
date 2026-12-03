@@ -1,6 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import { LEGACY_SLUGS } from "@/lib/machines";
+import { keepPaidCustomers } from "@/lib/unlock";
 const ID_FIX: [RegExp, string][] = [[/^amiga-/, "s500-"], [/^atari-/, "s800-"], [/^w95-wordpad-/, "w95-writepad-"], [/^mac-/, "classic-"]];
 /** One-time move of saved secrets & virtual disks from the old exhibit ids. */
 function migrate() {
@@ -21,5 +22,5 @@ function migrate() {
     } catch { /* ignore */ }
   }
 }
-if (typeof window !== "undefined") migrate();
-export function StorageMigrate() { useEffect(() => { migrate(); }, []); return null; }
+if (typeof window !== "undefined") { keepPaidCustomers(); migrate(); }
+export function StorageMigrate() { useEffect(() => { keepPaidCustomers(); migrate(); }, []); return null; }
