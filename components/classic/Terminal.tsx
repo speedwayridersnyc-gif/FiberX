@@ -125,10 +125,10 @@ export function Terminal({ flavor = CLASSIC_FLAVOR, focused, diskIn, unlock, ope
       case "xyzzy": out.push("A hollow voice says: \"Fool.\"", "...but you feel slightly luckier."); unlock("term-xyzzy"); break;
       case "rain": case "static": out.push("It's starting to rain..."); setRain([]); unlock("term-rain"); break;
       case "open": {
-        const map: Record<string, string> = { paint: "paint", minefield: "minefield", mines: "minefield", terminal: "terminal", palace: "palace", "palace.app": "palace", paddle: "paddle", write: "write", siliconwrite: "write", readme: "readme", jungle: "jungle" };
+        const map: Record<string, string> = { paint: "paint", minefield: "minefield", mines: "minefield", terminal: "terminal", palace: "palace", "palace.app": "palace", paddle: "paddle", pond: "pond", write: "write", siliconwrite: "write", readme: "readme", jungle: "jungle" };
         const app = map[arg.toLowerCase()];
-        if (!app) out.push("usage: open write|paint|minefield|palace|jungle|paddle|readme");
-        else if ((app === "palace" || app === "readme" || app === "jungle" || app === "paddle") && !diskIn) out.push("open: insert the Museum Disk first.");
+        if (!app) out.push("usage: open write|paint|minefield|palace|jungle|paddle|pond|readme");
+        else if ((app === "palace" || app === "readme" || app === "jungle" || app === "paddle" || app === "pond") && !diskIn) out.push("open: insert the Museum Disk first.");
         else { out.push(`Opening ${arg}...`); openApp(app); }
         break;
       }

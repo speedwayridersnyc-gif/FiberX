@@ -26,9 +26,9 @@ import { useWide } from "../hw/useWide";
 
 type Power = "off" | "booting" | "on";
 type Disk = "out" | "inserting" | "in" | "ejecting";
-const PROGRAMS = new Set(["write", "terminal", "paint", "minefield", "palace", "jungle", "paddle"]);
-const DISK_APPS = new Set(["disk", "readme", "palace", "jungle", "paddle"]);
-const TITLES: Record<string, string> = { hd: "Hard Disk", disk: "Museum Disk", trash: "Trash", terminal: "Terminal", write: "SiliconWrite", paint: "Paint", minefield: "Minefield", palace: "Palace Escape", paddle: "Paddle", readme: "Read Me", jungle: "Jungle Run", welcome: "welcome.txt", about: "About this Exhibit" };
+const PROGRAMS = new Set(["write", "terminal", "paint", "minefield", "palace", "jungle", "paddle", "pond"]);
+const DISK_APPS = new Set(["disk", "readme", "palace", "jungle", "paddle", "pond"]);
+const TITLES: Record<string, string> = { hd: "Hard Disk", disk: "Museum Disk", trash: "Trash", terminal: "Terminal", write: "SiliconWrite", paint: "Paint", minefield: "Minefield", palace: "Palace Escape", paddle: "Paddle", pond: "Pond Hop", readme: "Read Me", jungle: "Jungle Run", welcome: "welcome.txt", about: "About this Exhibit" };
 const KONAMI = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
 
 function useDoubleTap() {
@@ -147,7 +147,7 @@ function ClassicInner() {
         </div>);
       case "disk": return (
         <div className="folder">
-          {[["readme", "Read Me", "doc"], ["palace", "Palace Escape", "palace"], ["jungle", "Jungle Run", "palace"], ["paddle", "Paddle", "palace"]].map(([app, label, icon]) => (
+          {[["readme", "Read Me", "doc"], ["palace", "Palace Escape", "palace"], ["jungle", "Jungle Run", "palace"], ["paddle", "Paddle", "palace"], ["pond", "Pond Hop", "palace"]].map(([app, label, icon]) => (
             <button key={app} className={`ficon ${selected === "disk-" + app ? "sel" : ""}`} onClick={() => { setSelected("disk-" + app); tap("disk-" + app, () => openApp(app)); }}><PixelIcon name={icon} /><span>{label}</span></button>
           ))}
         </div>);
@@ -162,6 +162,7 @@ function ClassicInner() {
       case "jungle": return <div className="pe-in-classic"><GameHost game="jungle" mono active={isFocused} /></div>;
       case "write": return <Editor theme="classic" disk="silicon-classic" focused={isFocused} width={380} height={250} onTitle={(t) => setWins((ws) => ws.map((q) => (q.id === w.id && q.title !== t ? { ...q, title: t } : q)))} unlock={(k) => unlock(`write-${k}`)} />;
       case "paddle": return <div className="pe-in-classic"><GameHost game="paddle" mono active={isFocused} /></div>;
+      case "pond": return <div className="pe-in-classic"><GameHost game="pond" mono active={isFocused} /></div>;
       default: return null;
     }
   };
@@ -223,7 +224,7 @@ function ClassicInner() {
         </div>
       </div>
       {power === "off" && <p className="hint">Press <b>Power on</b> to boot the exhibit. Double-click (or double-tap) icons to open them.</p>}
-      {focusedApp === "paddle" ? <PaddleStrip /> : (focusedApp === "palace" || focusedApp === "jungle") ? <TouchPad game={focusedApp} /> : power === "on" && <Trackpad label="Mouse pad" />}
+      {focusedApp === "paddle" ? <PaddleStrip /> : (focusedApp === "palace" || focusedApp === "jungle" || focusedApp === "pond") ? <TouchPad game={focusedApp} /> : power === "on" && <Trackpad label="Mouse pad" />}
     </div>
   );
 

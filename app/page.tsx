@@ -20,7 +20,7 @@ export default function Home() {
           </div>
         </div>
         <p className="hall-lede">
-          Twelve machines, one hall. Nine are switched on and playable. Switch them on, poke around, and uncover the secrets each exhibit is hiding.
+          Fifteen machines, one hall. Twelve are switched on and playable. Switch them on, poke around, and uncover the secrets each exhibit is hiding.
           No ads, no accounts — just old computers, lovingly re-imagined.
         </p>
       </header>
@@ -81,6 +81,12 @@ export default function Home() {
           <h2>Lunar Siege</h2>
           <p>An original fixed shooter: waves of invaders march down toward the moonbase. Slide the cannon, fire from behind three crumbling shields, and hold the line as each wave gets faster.</p>
           <Link className="btn btn-brass" href="/play/lunar-siege">Play Lunar Siege</Link>
+        </div>
+        <div className="annex-card">
+          <div className="annex-kicker">Software annex · on every machine</div>
+          <h2>Pond Hop</h2>
+          <p>An original crossing game: hop across the traffic, then across floating logs and turtles, and fill five lily pads before the timer runs out. Each pond is a little quicker than the last.</p>
+          <Link className="btn btn-brass" href="/play/pond-hop">Play Pond Hop</Link>
         </div>
       </section>
 

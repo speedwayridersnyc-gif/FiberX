@@ -23,8 +23,8 @@ import { S500Icon } from "./S500Icons";
 
 const SH = 400;
 type Phase = "off" | "rom" | "loading" | "desk";
-const PROGRAMS = new Set(["ed", "shell", "paint", "ball", "brick", "palace", "jungle", "paddle"]);
-const TITLES: Record<string, string> = { ed: "Ed", paddle: "Paddle", benchtop: "Benchtop", ram: "RAM Disk", shell: "Shell", paint: "Pixel Parade", ball: "Checker Ball", brick: "Brickwork", readme: "Read Me", palace: "Palace Escape", jungle: "Jungle Run", about: "About" };
+const PROGRAMS = new Set(["ed", "shell", "paint", "ball", "brick", "palace", "jungle", "paddle", "pond"]);
+const TITLES: Record<string, string> = { ed: "Ed", paddle: "Paddle", pond: "Pond Hop", benchtop: "Benchtop", ram: "RAM Disk", shell: "Shell", paint: "Pixel Parade", ball: "Checker Ball", brick: "Brickwork", readme: "Read Me", palace: "Palace Escape", jungle: "Jungle Run", about: "About" };
 const KONAMI = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
 const PALETTE = ["#0b0b1e", "#ffffff", "#ff8800", "#0055aa", "#ff3b3b", "#ffd84a", "#6ee06e", "#4ac6ff", "#b48cff", "#ff7ad9", "#8a5a2b", "#9aa0a6", "#1f8a5a", "#c0c0ff", "#ffb3a7", "#444466"];
 
@@ -45,7 +45,7 @@ function makeFlavor(triggerGuru: () => void): TerminalFlavor {
         case "cd": return [arg ? `cd: ${arg} — nothing to see here, it's a museum` : "DF0:"];
         case "loadbt": case "loadwb": return ["Benchtop is already running."];
         case "run": {
-          const map: Record<string, string> = { shell: "shell", paint: "paint", ball: "ball", brick: "brick", brickwork: "brick", palace: "palace", jungle: "jungle", paddle: "paddle", ed: "ed" };
+          const map: Record<string, string> = { shell: "shell", paint: "paint", ball: "ball", brick: "brick", brickwork: "brick", palace: "palace", jungle: "jungle", paddle: "paddle", pond: "pond", ed: "ed" };
           const a = map[arg.toLowerCase()]; if (!a) return ["usage: run shell|paint|ball|brick"];
           api.openApp(a); return [`[CLI 2] ${arg}`];
         }
@@ -127,7 +127,7 @@ function S500Inner() {
     switch (w.app) {
       case "benchtop": return (
         <div className="folder s500-folder">
-          {[["shell", "Shell", "shell"], ["paint", "Pixel Parade", "paint"], ["ball", "Checker Ball", "ball"], ["brick", "Brickwork", "brick"], ["palace", "Palace Escape", "doc"], ["jungle", "Jungle Run", "ball"], ["paddle", "Paddle", "brick"], ["ed", "Ed", "doc"], ["readme", "Read Me", "doc"]].map(([app, label, icon]) => (
+          {[["shell", "Shell", "shell"], ["paint", "Pixel Parade", "paint"], ["ball", "Checker Ball", "ball"], ["brick", "Brickwork", "brick"], ["palace", "Palace Escape", "doc"], ["jungle", "Jungle Run", "ball"], ["paddle", "Paddle", "brick"], ["pond", "Pond Hop", "ball"], ["ed", "Ed", "doc"], ["readme", "Read Me", "doc"]].map(([app, label, icon]) => (
             <button key={app} className={`ficon ${selected === "f-" + app ? "sel" : ""}`} onClick={() => { setSelected("f-" + app); tap("f-" + app, () => openApp(app)); }}><S500Icon name={icon} /><span>{label}</span></button>
           ))}
         </div>);
@@ -142,6 +142,7 @@ function S500Inner() {
       case "jungle": return <div className="pe-in-classic"><GameHost game="jungle" active={isFocused} /></div>;
       case "ed": return <Editor theme="s500" disk="silicon-500" focused={isFocused} width={420} height={220} onTitle={(t) => setWins((ws) => ws.map((q) => (q.id === w.id && q.title !== t ? { ...q, title: t } : q)))} unlock={(k) => unlock(`ed-${k}`)} />;
       case "paddle": return <div className="pe-in-classic"><GameHost game="paddle" active={isFocused} /></div>;
+      case "pond": return <div className="pe-in-classic"><GameHost game="pond" active={isFocused} /></div>;
       default: return null;
     }
   };
@@ -222,7 +223,7 @@ function S500Inner() {
         </div>
       </div>
       {phase === "off" && <p className="hint">Power on, then insert the Benchtop disk when the ROM asks for it. Double-click (or double-tap) icons to open them.</p>}
-      {focusApp === "paddle" ? <PaddleStrip /> : (focusApp === "jungle" || focusApp === "palace") ? <TouchPad game={focusApp} /> : phase !== "off" && <Trackpad label="Mouse pad" buttons={2} />}
+      {focusApp === "paddle" ? <PaddleStrip /> : (focusApp === "jungle" || focusApp === "palace" || focusApp === "pond") ? <TouchPad game={focusApp} /> : phase !== "off" && <Trackpad label="Mouse pad" buttons={2} />}
     </div>
   );
 
