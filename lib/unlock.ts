@@ -1,6 +1,5 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { Capacitor } from "@capacitor/core";
 
 /** One purchase opens every machine. These three are free to play. */
 export const FREE_MACHINES = new Set(["silicon-classic", "silicon-64", "silicon-95"]);
@@ -9,8 +8,8 @@ export const FALLBACK_PRICE = "$1.99";
 const KEY = "silicon-hall:unlocked";
 const EVT = "silicon-hall:unlock";
 
-/** The museum is only gated inside the iOS app; the website and other builds stay fully open. */
-export const isGated = () => typeof window !== "undefined" && Capacitor.getPlatform() === "ios";
+/** Silicon Hall is a paid download with everything included, so nothing is gated. */
+export const isGated = () => false;
 const cached = () => { try { return localStorage.getItem(KEY) === "1"; } catch { return false; } };
 
 /** Silicon Hall used to be a paid download with everything included. Anyone who opened that version
