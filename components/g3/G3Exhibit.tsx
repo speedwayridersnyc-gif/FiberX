@@ -29,7 +29,7 @@ const FLAVORS: { id: string; name: string; c: string; desk: string }[] = [
   { id: "tangerine", name: "Tangerine", c: "#f08a1c", desk: "#c98a4a" },
   { id: "lime", name: "Lime", c: "#7cc81e", desk: "#7fa650" },
 ];
-const GAMES: [GameId, string, string][] = [["jungle", "Jungle Run", "🌴"], ["palace", "Palace Escape", "🏰"], ["bricks", "Bricks", "🧱"], ["snake", "Snake", "🐍"], ["paddle", "Paddle", "🏓"], ["siege", "Lunar Siege", "🌙"], ["blocks", "Block Drop", "🟧"], ["maze", "Bug Hunt", "🐞"], ["crypt", "Crypt Run", "🗝"], ["rocks", "Rock Storm", "☄"]];
+const GAMES: [GameId, string, string][] = [["jungle", "Jungle Run", "🌴"], ["palace", "Palace Escape", "🏰"], ["bricks", "Bricks", "🧱"], ["snake", "Snake", "🐍"], ["paddle", "Paddle", "🏓"], ["siege", "Lunar Siege", "🌙"], ["blocks", "Block Drop", "🟧"], ["maze", "Bug Hunt", "🐞"], ["crypt", "Crypt Run", "🗝"], ["rocks", "Rock Storm", "☄"], ["pond", "Pond Hop", "🐸"]];
 type App = "hd" | "cd" | "trash" | "text" | "paint" | "mine" | "flavors" | "about" | "note" | GameId;
 interface Win { id: number; app: App; title: string; x: number; y: number; z: number; data?: string }
 const TITLES: Record<string, string> = { hd: "Hall HD", cd: "Museum CD", trash: "Trash", text: "untitled", paint: "Paint", mine: "Minefield", flavors: "Flavours", about: "About This Computer", note: "Note" };

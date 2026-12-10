@@ -126,5 +126,30 @@ export function MachineSilhouette({ m }: { m: MachineInfo }) {
           <path d="M6 78 H114 L110 92 H10 Z" fill="url(#brush)" /><rect x="48" y="84" width="24" height="5" rx="1" fill={accent} opacity=".5" />
         </svg>
       );
+    case "tower4":
+      return (
+        <svg viewBox="0 0 120 120" className="machine-art">
+          <rect x="8" y="58" width="40" height="22" rx="2" fill={body} /><rect x="12" y="66" width="16" height="4" fill="#222" /><circle cx="40" cy="72" r="1.4" fill={accent} />
+          <rect x="52" y="8" width="58" height="46" rx="3" fill={body} /><rect x="57" y="13" width="48" height="34" fill={screen} />
+          <rect x="14" y="86" width="92" height="16" rx="2" fill={body} />
+        </svg>
+      );
+    case "home1000":
+      return (
+        <svg viewBox="0 0 120 120" className="machine-art">
+          <rect x="28" y="6" width="64" height="46" rx="3" fill={body} /><rect x="34" y="12" width="52" height="34" fill={screen} />
+          <rect x="18" y="54" width="84" height="22" rx="2" fill={body} /><rect x="24" y="60" width="22" height="8" fill="#222" />
+          <rect x="16" y="84" width="88" height="18" rx="2" fill="#cfc6ae" />
+        </svg>
+      );
+    case "orbit":
+      return (
+        <svg viewBox="0 0 120 120" className="machine-art">
+          <rect x="8" y="18" width="22" height="48" rx="2" fill={body} /><rect x="11" y="22" width="16" height="4" fill="#333" />
+          <rect x="36" y="8" width="74" height="52" rx="3" fill={body} /><rect x="41" y="13" width="64" height="40" fill={screen} />
+          <rect x="43" y="15" width="8" height="36" fill="#2a3a55" />
+          <rect x="18" y="78" width="84" height="16" rx="2" fill={body} />
+        </svg>
+      );
   }
 }

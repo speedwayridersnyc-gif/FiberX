@@ -9,6 +9,7 @@ export function W95Cmd({ focused, unlock, launch, hasFloppy, onExit, onEdit }: {
   const con = useConsole(80, 25, COLORS);
   const dos = useRef<ReturnType<typeof createDos> | null>(null);
   const inputRef = useRef(con.input); inputRef.current = con.input;
+  const caretRef = useRef(con.caret); caretRef.current = con.caret;
   const hooks = useRef({ unlock, launch, hasFloppy, onExit, onEdit }); hooks.current = { unlock, launch, hasFloppy, onExit, onEdit };
   useEffect(() => {
     dos.current = createDos(con.api, {
@@ -20,7 +21,7 @@ export function W95Cmd({ focused, unlock, launch, hasFloppy, onExit, onEdit }: {
     dos.current.banner();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useConsoleKeys({
-    active: focused, busy: con.busy, setInput: con.setInput, getInput: () => inputRef.current,
+    active: focused, busy: con.busy, setInput: con.setInput, getInput: () => inputRef.current, setCaret: con.setCaret, getCaret: () => caretRef.current,
     onKey: (k) => !!dos.current?.key(k),
     onLine: (l) => { con.api.print(con.view.prompt + l); dos.current?.line(l); },
     onBreak: () => { if (con.isRunning()) con.api.stop(true); con.api.print("^C"); dos.current?.resume(); },

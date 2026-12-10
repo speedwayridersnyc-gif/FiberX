@@ -159,6 +159,8 @@
 .rcon-line { overflow: hidden; }
 .rcon-cursor { display: inline-block; width: .6em; animation: curblink 1s steps(2, start) infinite; }
 .rcon-cursor.underscore { background: transparent !important; border-bottom: 2px solid; height: .9em; vertical-align: bottom; }
+.rcon-caret { animation: curblink 1s steps(2, start) infinite; }
+.rcon-caret.underscore { background: transparent !important; color: inherit !important; box-shadow: inset 0 -2px 0 currentColor; }
 @keyframes curblink { to { visibility: hidden; } }
 .game-overlay { position: absolute; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; }
 .game-overlay canvas, .w95-game canvas, .game-canvas { width: 100% !important; height: 100% !important; object-fit: contain; image-rendering: pixelated; display: block; }
@@ -342,7 +344,7 @@
 .ed-textmode .ed-dlg-btns button { font: inherit; background: transparent; color: inherit; border: 1px solid currentColor; }
 .writer-overlay { align-items: stretch; justify-content: stretch; }
 /* device keyboard (touch) */
-.devkb-input { position: fixed; left: -9999px; bottom: 0; width: 1px; height: 1px; opacity: 0; font-size: 16px; }
+.devkb-input { position: fixed; left: 0; bottom: 0; width: 2px; height: 16px; opacity: 0; font-size: 16px; border: 0; padding: 0; resize: none; color: transparent; background: transparent; caret-color: transparent; z-index: 2; }
 .devkb-btn.on { border-color: var(--jade, #3fa37a); color: var(--jade, #3fa37a); }
 
 /* home hero */

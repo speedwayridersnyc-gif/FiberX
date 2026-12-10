@@ -9,7 +9,7 @@ export interface MachineInfo {
   status: MachineStatus;
   blurb: string;
   /** visual archetype used by the card illustration */
-  art: "compact" | "breadbox" | "s800" | "pc" | "wedge" | "win95" | "winxp" | "laptop-black" | "gumdrop" | "clamshell" | "laptop-metal";
+  art: "compact" | "breadbox" | "s800" | "pc" | "wedge" | "win95" | "winxp" | "laptop-black" | "gumdrop" | "clamshell" | "laptop-metal" | "tower4" | "home1000" | "orbit";
   palette: { body: string; accent: string; screen: string };
 }
 
@@ -34,6 +34,12 @@ export const MACHINES: MachineInfo[] = [
     blurb: "Candy-colored translucent plastic, a slot for CDs, no floppy drive and a famously round mouse.", palette: { body: "#2aa3a8", accent: "#bfe8ea", screen: "#1d3a5c" } },
   { id: "silicon-meadow", name: "Windows XP", subtitle: "Rolling-hills desktop", year: "2001", maker: "Microsoft", status: "playable", art: "winxp",
     blurb: "Glossy blue taskbars over a green, green hill.", palette: { body: "#2b2f36", accent: "#2f6fd6", screen: "#5aa0e6" } },
+  { id: "silicon-4000", name: "Silicon 4000", subtitle: "32-bit colour tower", year: "1992", maker: "Home computer", status: "playable", art: "tower4",
+    blurb: "A big-box 1992 desktop with a patterned, many-colour workbench: file drawers, a paint box and a text editor.", palette: { body: "#e4d7b8", accent: "#ffb703", screen: "#1a6b62" } },
+  { id: "silicon-1000", name: "Silicon 1000", subtitle: "16-colour home desktop", year: "1984", maker: "Home computer", status: "playable", art: "home1000",
+    blurb: "A 16-colour text menu, a DOS-style prompt, and a BASIC that paints in sixteen colours.", palette: { body: "#d9d0b8", accent: "#5555ff", screen: "#0000aa" } },
+  { id: "silicon-orbit", name: "Silicon Orbit", subtitle: "Object desktop", year: "1994", maker: "Desktop system", status: "playable", art: "orbit",
+    blurb: "Folders on the desk, a launch strip down the side of the screen, a command window, and tools for words and pictures.", palette: { body: "#d5d0c4", accent: "#3d6cb5", screen: "#5c6b86" } },
   { id: "silicon-blackbook", name: "ThinkPad 700C", subtitle: "Black business laptop", year: "1992", maker: "IBM", status: "coming-soon", art: "laptop-black",
     blurb: "A matte black slab with a little red pointing stick.", palette: { body: "#1c1d20", accent: "#d0342c", screen: "#20324a" } },
   { id: "silicon-clamshell", name: "iBook G3", subtitle: "Clamshell portable", year: "1999", maker: "Apple", status: "coming-soon", art: "clamshell",
