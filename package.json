@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start -p 3000",
     "lint": "next lint",
+    "test": "node --experimental-strip-types --test lib/*.test.ts",
     "build:static": "STATIC_EXPORT=1 next build && rm -rf out && cp -r .next-export out"
   },
   "dependencies": {

@@ -77,8 +77,10 @@ function Inner({ m }: { m: ConsoleMachine }) {
   const powerOn = () => { if (power) return; setPower(true); boot(); };
   const powerOff = () => { setPower(false); con.reset(); setGame(null); setWriter(null); handler.current = null; };
 
+  const caretRef = useRef(con.caret); caretRef.current = con.caret;
   useConsoleKeys({
     active: power && !game && !writer, busy: con.busy, upper, setInput: con.setInput, getInput: () => inputRef.current,
+    setCaret: con.setCaret, getCaret: () => caretRef.current,
     onLine: (l) => { con.api.print(con.view.prompt + l); handler.current?.line(l); },
     onKey: (k) => !!handler.current?.key?.(k),
     onBreak: () => { if (con.isRunning()) { con.api.stop(true); handler.current?.brk?.(); } else handler.current?.brk?.(); },

@@ -10,6 +10,9 @@ import { S800Exhibit } from "@/components/machines/S800Exhibit";
 import { PCExhibit } from "@/components/machines/PCExhibit";
 import { W95Exhibit, W98Exhibit, WXPExhibit } from "@/components/win95/W95Exhibit";
 import { G3Exhibit } from "@/components/g3/G3Exhibit";
+import { S4000Exhibit } from "@/components/s4000/S4000Exhibit";
+import { S1000Exhibit } from "@/components/machines/S1000Exhibit";
+import { OrbitExhibit } from "@/components/orbit/OrbitExhibit";
 import { Gate } from "@/components/Gate";
 
 export function generateStaticParams() { return [...MACHINES.map((m) => ({ id: m.id })), ...Object.keys(LEGACY_SLUGS).map((id) => ({ id }))]; }
@@ -29,6 +32,9 @@ export default async function MachinePage({ params }: { params: Promise<{ id: st
   if (m.id === "silicon-98") return <Gate m={m}><W98Exhibit /></Gate>;
   if (m.id === "silicon-meadow") return <Gate m={m}><WXPExhibit /></Gate>;
   if (m.id === "silicon-gumdrop") return <Gate m={m}><G3Exhibit /></Gate>;
+  if (m.id === "silicon-4000") return <Gate m={m}><S4000Exhibit /></Gate>;
+  if (m.id === "silicon-1000") return <Gate m={m}><S1000Exhibit /></Gate>;
+  if (m.id === "silicon-orbit") return <Gate m={m}><OrbitExhibit /></Gate>;
   return (
     <main className="hall soon-page">
       <BackToHall />

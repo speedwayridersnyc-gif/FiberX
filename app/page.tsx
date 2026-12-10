@@ -20,7 +20,7 @@ export default function Home() {
           </div>
         </div>
         <p className="hall-lede">
-          Twelve machines, one hall. Nine are switched on and playable. Switch them on, poke around, and uncover the secrets each exhibit is hiding.
+          Fifteen machines, one hall. Twelve are switched on and playable. Switch them on, poke around, and uncover the secrets each exhibit is hiding.
           No ads, no accounts — just old computers, lovingly re-imagined.
         </p>
       </header>
@@ -82,6 +82,12 @@ export default function Home() {
           <p>An original fixed shooter: waves of invaders march down toward the moonbase. Slide the cannon, fire from behind three crumbling shields, and hold the line as each wave gets faster.</p>
           <Link className="btn btn-brass" href="/play/lunar-siege">Play Lunar Siege</Link>
         </div>
+        <div className="annex-card">
+          <div className="annex-kicker">Software annex · on every machine</div>
+          <h2>Pond Hop</h2>
+          <p>An original crossing game: hop across the traffic, then across floating logs and turtles, and fill five lily pads before the timer runs out. Each pond is a little quicker than the last.</p>
+          <Link className="btn btn-brass" href="/play/pond-hop">Play Pond Hop</Link>
+        </div>
       </section>
 
       <footer className="hall-footer">
@@ -91,7 +97,7 @@ export default function Home() {
           <Link href="/support">Support</Link>
         </nav>
         <p>All artwork and software in Silicon Hall are original. Machine and product names are used only to identify the computers each exhibit recreates.</p>
-        <p>Silicon Hall is not affiliated with, sponsored by or endorsed by Apple, Commodore, Atari, IBM, Lenovo or Microsoft. Macintosh, iMac, iBook, PowerBook, Commodore, Amiga, Atari, IBM, ThinkPad, Windows and all other product names are trademarks of their respective owners.</p>
+        <p>Silicon Hall is not affiliated with, sponsored by or endorsed by Apple, Commodore, Atari, IBM, Lenovo, Tandy or Microsoft. Macintosh, iMac, iBook, PowerBook, Commodore, Amiga, Atari, IBM, OS/2, ThinkPad, Tandy, Windows and all other product names are trademarks of their respective owners.</p>
       </footer>
     </main>
   );
