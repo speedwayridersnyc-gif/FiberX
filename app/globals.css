@@ -258,7 +258,7 @@ button { font: inherit; color: inherit; }
 
 @media (max-width: 560px) {
   .exhibit-bar-title .muted { display: none; }
-  .back-link { padding: 6px 11px 6px 9px; font-size: 13px; }
+  .back-link { padding: 8px 12px 8px 10px; font-size: 14px; min-height: 40px; }
   .back-link-text { display: none; }
   .back-link-short { display: inline; }
   .btn { padding: 7px 10px; font-size: 13px; }

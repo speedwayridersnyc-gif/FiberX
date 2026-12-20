@@ -6,10 +6,10 @@
 .exhibit-page[data-layout="dual"] .half-machine .exhibit-bar { position: relative; padding: 5px 10px; gap: 8px; border-bottom: 0; background: rgba(15,21,34,.6); }
 .exhibit-page[data-layout="dual"] .exhibit-bar-title { font-size: 14px; }
 .exhibit-page[data-layout="dual"] .exhibit-bar .btn { padding: 4px 10px; font-size: 12px; }
-.exhibit-page[data-layout="dual"] .back-link { font-size: 12px; padding: 4px 10px 4px 8px; }
+.exhibit-page[data-layout="dual"] .back-link { font-size: 14px; font-weight: 700; padding: 8px 14px 8px 11px; min-height: 40px; }
 .machine-fit { flex: 1; min-height: 0; width: 100%; display: flex; justify-content: center; align-items: flex-end; container-type: size; }
 .exhibit-page[data-layout="dual"] .pedestal { max-width: none; width: min(100%, calc(var(--rig-aspect) * (100cqh - 10px))); padding-top: 2px; height: 100%; justify-content: flex-end; }
-.exhibit-page[data-layout="dual"] .half-machine .exhibit-bar { padding: 3px 8px; }
+.exhibit-page[data-layout="dual"] .half-machine .exhibit-bar { padding: 4px 8px; }
 .exhibit-page[data-layout="dual"] .pedestal-stage { flex: 0 1 auto; }
 .pedestal.compact .pedestal-top { height: 10px; margin-top: -4px; width: 112%; }
 .pedestal.compact .pedestal-body { display: none; }
