@@ -13,7 +13,7 @@ function s800Color(hue: number, lum: number) {
 }
 const CARTS: Record<string, { title: string; game?: GameId; writer?: boolean }> = {
   writer: { title: "WRITER", writer: true },
-  basic: { title: "BASIC" }, jungle: { title: "JUNGLE RUN", game: "jungle" }, palace: { title: "PALACE ESCAPE", game: "palace" }, snake: { title: "SNAKE", game: "snake" }, paddle: { title: "PADDLE", game: "paddle" }, siege: { title: "LUNAR SIEGE", game: "siege" }, pond: { title: "POND HOP", game: "pond" },
+  basic: { title: "BASIC" }, jungle: { title: "JUNGLE RUN", game: "jungle" }, palace: { title: "PALACE ESCAPE", game: "palace" }, snake: { title: "SNAKE", game: "snake" }, paddle: { title: "PADDLE", game: "paddle" }, siege: { title: "LUNAR SIEGE", game: "siege" }, pond: { title: "POND HOP", game: "pond" }, girder: { title: "GIRDER RUSH", game: "girder" },
 };
 const BG = "#1b5aa0", FG = "#a6d3ff";
 const seen = new Set<string>();
@@ -32,6 +32,7 @@ const S800: ConsoleMachine = {
     { id: "snake", label: "SNAKE", color: "#8a6a12", sub: "Arcade" },
     { id: "siege", label: "LUNAR SIEGE", color: "#1f2a4a", sub: "Arcade shooter" },
     { id: "pond", label: "POND HOP", color: "#1d6b4a", sub: "Hop the pond" },
+    { id: "girder", label: "GIRDER RUSH", color: "#8a3a12", sub: "Climb the girders" },
   ] },
   snakeTheme: SNAKE_S800,
   writer: { theme: "s800", secret: "s800-write" }, bootDelay: 600,

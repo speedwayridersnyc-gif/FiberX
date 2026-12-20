@@ -88,6 +88,12 @@ export default function Home() {
           <p>An original crossing game: hop across the traffic, then across floating logs and turtles, and fill five lily pads before the timer runs out. Each pond is a little quicker than the last.</p>
           <Link className="btn btn-brass" href="/play/pond-hop">Play Pond Hop</Link>
         </div>
+        <div className="annex-card">
+          <div className="annex-kicker">Software annex · on every machine</div>
+          <h2>Girder Rush</h2>
+          <p>An original climbing game: Rivet the site worker scrambles up five steel girders while Foreman Bolt, a runaway crane robot, rolls oil drums down the slope. Hop the drums, climb the ladders and ring the bell on top before the bonus runs out.</p>
+          <Link className="btn btn-brass" href="/play/girder-rush">Play Girder Rush</Link>
+        </div>
       </section>
 
       <footer className="hall-footer">

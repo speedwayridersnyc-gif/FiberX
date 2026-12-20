@@ -26,7 +26,7 @@ const MENU: { label: string; game?: GameId; mode?: "dos" | "basic" | "edit" }[] 
   { label: "Pond Hop", game: "pond" }, { label: "Palace Escape", game: "palace" }, { label: "Jungle Run", game: "jungle" },
   { label: "Paddle", game: "paddle" }, { label: "Snake", game: "snake" }, { label: "Bricks", game: "bricks" },
   { label: "Lunar Siege", game: "siege" }, { label: "Block Drop", game: "blocks" }, { label: "Bug Hunt", game: "maze" },
-  { label: "Crypt Run", game: "crypt" }, { label: "Rock Storm", game: "rocks" },
+  { label: "Crypt Run", game: "crypt" }, { label: "Rock Storm", game: "rocks" }, { label: "Girder Rush", game: "girder" },
 ];
 type Mode = "off" | "menu" | "dos" | "basic" | "edit" | "game";
 const COLS = 40, ROWS = 18;
@@ -50,7 +50,7 @@ function Inner() {
       prefix: "s1000", unlock, hasFloppy: () => false, disk: "silicon-1000", version: "SH-DOS 16-colour 2.11 (Silicon Hall reconstruction)",
       edit: () => setMode("edit"),
       launch: (p) => {
-        const games: string[] = ["pond", "palace", "jungle", "paddle", "snake", "bricks", "siege", "blocks", "maze", "crypt", "rocks"];
+        const games: string[] = ["pond", "palace", "jungle", "paddle", "snake", "bricks", "siege", "blocks", "maze", "crypt", "rocks", "girder"];
         if (games.includes(p)) { setGame(p as GameId); setMode("game"); }
         else { con.api.print("That program is not on this disk."); dos.resume(); }
       },

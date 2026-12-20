@@ -17,6 +17,7 @@ const DISK: { name: string; type: string; blocks: number; game?: GameId | "write
   { name: "LUNAR SIEGE", type: "PRG", blocks: 21, game: "siege" as GameId },
   { name: "ROCK STORM", type: "PRG", blocks: 26, game: "rocks" as GameId },
   { name: "POND HOP", type: "PRG", blocks: 18, game: "pond" as GameId },
+  { name: "GIRDER RUSH", type: "PRG", blocks: 31, game: "girder" as GameId },
   { name: "README", type: "SEQ", blocks: 1 },
 ];
 

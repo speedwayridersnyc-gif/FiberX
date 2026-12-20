@@ -20,8 +20,8 @@ import { S4000Icon } from "./S4000Icons";
 
 const SW = 640, SH = 400;
 const PALETTE = ["#10243a", "#fff8ea", "#ff5a36", "#ffb703", "#7b5cff", "#2ec4b6", "#8be05a", "#3a86ff", "#ff7ad9", "#f4d35e", "#e85d4c", "#1b2430", "#c77dff", "#fb8500", "#80ed99", "#4cc9f0"];
-const GAMES: GameId[] = ["pond", "palace", "jungle", "paddle", "snake", "bricks", "siege", "blocks", "maze", "crypt", "rocks"];
-const TITLES: Record<string, string> = { work: "Work", games: "Games", shell: "Shell", paint: "Pigment", note: "Notes", pond: "Pond Hop", palace: "Palace Escape", jungle: "Jungle Run", paddle: "Paddle", snake: "Snake", bricks: "Bricks", siege: "Lunar Siege", blocks: "Block Drop", maze: "Bug Hunt", crypt: "Crypt Run", rocks: "Rock Storm", about: "About" };
+const GAMES: GameId[] = ["pond", "palace", "jungle", "paddle", "snake", "bricks", "siege", "blocks", "maze", "crypt", "rocks", "girder"];
+const TITLES: Record<string, string> = { work: "Work", games: "Games", shell: "Shell", paint: "Pigment", note: "Notes", pond: "Pond Hop", palace: "Palace Escape", jungle: "Jungle Run", paddle: "Paddle", snake: "Snake", bricks: "Bricks", siege: "Lunar Siege", blocks: "Block Drop", maze: "Bug Hunt", crypt: "Crypt Run", rocks: "Rock Storm", girder: "Girder Rush", about: "About" };
 const DESK: [string, string, string][] = [["work", "Work", "work"], ["games", "Games", "games"], ["note", "Notes", "note"], ["paint", "Pigment", "paint"], ["shell", "Shell", "shell"], ["pond", "Pond Hop", "pond"], ["palace", "Palace", "palace"], ["jungle", "Jungle", "jungle"]];
 const KONAMI = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
 
@@ -34,13 +34,13 @@ function flavor(guru: () => void): TerminalFlavor {
     diskFiles: {},
     extra: (cmd, arg, api) => {
       switch (cmd) {
-        case "help": api.unlock("s4000-shell"); return ["Commands: help dir avail version guru run", "run note|paint|pond|palace|jungle|paddle|snake|bricks|siege|blocks|maze|crypt|rocks"];
+        case "help": api.unlock("s4000-shell"); return ["Commands: help dir avail version guru run", "run note|paint|pond|palace|jungle|paddle|snake|bricks|siege|blocks|maze|crypt|rocks|girder"];
         case "dir": case "list": return ["  Work (drawer)   Games (drawer)", "  Notes           Pigment", "  Shell           Pond Hop"];
         case "avail": api.unlock("s4000-avail"); return ["chip   1,800,000   fast  8,000,000", "A tower's worth of imaginary memory."];
         case "version": return ["Tower ROM 3.0 (museum reconstruction)"];
         case "guru": case "meditate": api.unlock("s4000-guru"); setTimeout(guru, 150); return ["The tower goes quiet…"];
         case "run": {
-          const map: Record<string, string> = { note: "note", notes: "note", paint: "paint", pigment: "paint", shell: "shell", pond: "pond", palace: "palace", jungle: "jungle", paddle: "paddle", snake: "snake", bricks: "bricks", siege: "siege", blocks: "blocks", maze: "maze", crypt: "crypt", rocks: "rocks" };
+          const map: Record<string, string> = { note: "note", notes: "note", paint: "paint", pigment: "paint", shell: "shell", pond: "pond", palace: "palace", jungle: "jungle", paddle: "paddle", snake: "snake", bricks: "bricks", siege: "siege", blocks: "blocks", maze: "maze", crypt: "crypt", rocks: "rocks", girder: "girder" };
           const a = map[arg.toLowerCase()]; if (!a) return ["usage: run note|paint|pond"];
           api.openApp(a); return [`[started] ${arg}`];
         }
@@ -90,7 +90,7 @@ function Inner() {
     if (w.app === "work" || w.app === "games") {
       const items: [string, string, string][] = w.app === "work"
         ? [["note", "Notes", "note"], ["paint", "Pigment", "paint"], ["shell", "Shell", "shell"], ["about", "About", "drawer"]]
-        : GAMES.map((g) => [g, TITLES[g], g === "pond" ? "pond" : g === "palace" ? "palace" : g === "jungle" ? "jungle" : "games"]);
+        : GAMES.map((g) => [g, TITLES[g], g === "pond" ? "pond" : g === "palace" ? "palace" : g === "jungle" ? "jungle" : g === "girder" ? "girder" : "games"]);
       return (
         <div className="folder s4000-folder">
           {items.map(([app, label, icon]) => (
@@ -107,7 +107,7 @@ function Inner() {
     return null;
   };
   const focusApp = wins.find((w) => w.id === focus)?.app;
-  const pad = focusApp === "bricks" || focusApp === "siege" || focusApp === "pond" || focusApp === "snake" || focusApp === "palace" || focusApp === "jungle" || focusApp === "blocks" || focusApp === "maze" || focusApp === "crypt" || focusApp === "rocks";
+  const pad = focusApp === "bricks" || focusApp === "siege" || focusApp === "pond" || focusApp === "snake" || focusApp === "palace" || focusApp === "jungle" || focusApp === "blocks" || focusApp === "maze" || focusApp === "crypt" || focusApp === "rocks" || focusApp === "girder";
 
   return (
     <>

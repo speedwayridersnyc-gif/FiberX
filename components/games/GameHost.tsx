@@ -11,13 +11,14 @@ import { BugHunt } from "./BugHunt";
 import { CryptRun } from "./CryptRun";
 import { RockStorm } from "./RockStorm";
 import { PondHop, PondEvent } from "./PondHop";
+import { GirderRush } from "./GirderRush";
 import { POND_COLOR, POND_MONO, type PondTheme } from "@/lib/pond";
 import { useUnlock } from "@/lib/unlock";
 
-export type GameId = "palace" | "jungle" | "snake" | "bricks" | "paddle" | "siege" | "blocks" | "maze" | "crypt" | "rocks" | "pond";
+export type GameId = "palace" | "jungle" | "snake" | "bricks" | "paddle" | "siege" | "blocks" | "maze" | "crypt" | "rocks" | "pond" | "girder";
 /** Games that come with the one-time museum unlock. Pond Hop is on every shelf, including the free machines. */
 export const PREMIUM_GAMES = new Set<GameId>(["blocks", "maze", "crypt"]);
-export const GAME_TITLES: Record<GameId, string> = { palace: "Palace Escape", jungle: "Jungle Run", snake: "Snake", bricks: "Bricks", paddle: "Paddle", siege: "Lunar Siege", blocks: "Block Drop", maze: "Bug Hunt", crypt: "Crypt Run", rocks: "Rock Storm", pond: "Pond Hop" };
+export const GAME_TITLES: Record<GameId, string> = { palace: "Palace Escape", jungle: "Jungle Run", snake: "Snake", bricks: "Bricks", paddle: "Paddle", siege: "Lunar Siege", blocks: "Block Drop", maze: "Bug Hunt", crypt: "Crypt Run", rocks: "Rock Storm", pond: "Pond Hop", girder: "Girder Rush" };
 
 export function useGameSecrets() {
   const sec = useOptionalSecrets();
@@ -56,6 +57,7 @@ export function GameHost({ game, active, mono = false, snakeTheme = SNAKE_C64, b
     case "maze": return <BugHunt active={active} />;
     case "crypt": return <CryptRun active={active} />;
     case "rocks": return <RockStorm active={active} />;
+    case "girder": return <GirderRush active={active} />;
     case "pond": return <PondHop active={active} theme={pondTheme ?? (mono ? POND_MONO : POND_COLOR)} onEvent={g.pond} />;
   }
 }

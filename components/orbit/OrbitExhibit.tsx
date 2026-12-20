@@ -17,7 +17,7 @@ import { ClassicWindow, WinState } from "../classic/Window";
 import { Terminal, TerminalFlavor } from "../classic/Terminal";
 
 const SW = 640, SH = 400;
-const GAMES: [GameId, string][] = [["pond", "Pond Hop"], ["palace", "Palace Escape"], ["jungle", "Jungle Run"], ["paddle", "Paddle"], ["snake", "Snake"], ["bricks", "Bricks"], ["siege", "Lunar Siege"], ["blocks", "Block Drop"], ["maze", "Bug Hunt"], ["crypt", "Crypt Run"], ["rocks", "Rock Storm"]];
+const GAMES: [GameId, string][] = [["pond", "Pond Hop"], ["palace", "Palace Escape"], ["jungle", "Jungle Run"], ["paddle", "Paddle"], ["snake", "Snake"], ["bricks", "Bricks"], ["siege", "Lunar Siege"], ["blocks", "Block Drop"], ["maze", "Bug Hunt"], ["crypt", "Crypt Run"], ["rocks", "Rock Storm"], ["girder", "Girder Rush"]];
 const PALETTE = ["#e8eef6", "#1c2430", "#c23b3b", "#d8a21a", "#2f6f4e", "#3d6cb5", "#7a4e8a", "#c47b4a", "#5aa0c8", "#e7e2d4", "#8aa0b8", "#f2f5f8", "#ff7a59", "#7dffa0", "#ffd23f", "#c77dff"];
 
 function flavor(): TerminalFlavor {
@@ -29,7 +29,7 @@ function flavor(): TerminalFlavor {
     diskFiles: {},
     extra: (cmd, arg, api) => {
       switch (cmd) {
-        case "help": return ["help  dir  ver  run", "run pages|paint|pond|palace|jungle|blocks|rocks"];
+        case "help": return ["help  dir  ver  run", "run pages|paint|pond|palace|jungle|blocks|rocks|girder"];
         case "dir": api.unlock("orbit-dir"); return ["  WORK       <DIR>", "  GAMES      <DIR>", "  README"];
         case "ver": case "version": api.unlock("orbit-ver"); return ["Silicon Hall object desktop, museum build 1994"];
         case "run": {

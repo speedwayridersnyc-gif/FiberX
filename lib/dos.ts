@@ -1,7 +1,7 @@
 import type { ConsoleApi } from "@/components/console/useConsole";
 import { listFiles } from "./vdisk";
 
-export type DosProgram = "bricks" | "jungle" | "palace" | "snake" | "paddle" | "siege" | "pond" | "notepad" | "paint" | "minefield";
+export type DosProgram = "bricks" | "jungle" | "palace" | "snake" | "paddle" | "siege" | "pond" | "girder" | "notepad" | "paint" | "minefield";
 type Node = { dir: true; kids: Record<string, Node>; date: string } | { dir: false; text: string; size?: number; exe?: DosProgram; date: string };
 const f = (text: string, date = "11-02-91"): Node => ({ dir: false, text, date });
 const exe = (p: DosProgram, size: number, date = "06-14-92"): Node => ({ dir: false, text: "MZ\u0090\u0003 binary", size, exe: p, date });
@@ -31,7 +31,7 @@ function makeFs(win: boolean) {
     "CONFIG.SYS": f("FILES=30\nBUFFERS=20\nDEVICE=C:\\DOS\\HIMEM.SYS\nDOS=HIGH"),
     DOS: d({ "HIMEM.SYS": f("(driver)"), "EDIT.COM": f("(editor)"), "FORMAT.COM": f("(formatter)"), "MEM.EXE": f("(memory report)") }),
     GAMES: d({
-      "BRICKS.EXE": exe("bricks", 38211), "JUNGLE.EXE": exe("jungle", 61440), "PALACE.EXE": exe("palace", 88064), "SNAKE.EXE": exe("snake", 12800), "PADDLE.EXE": exe("paddle", 9216), "SIEGE.EXE": exe("siege", 17408), "POND.EXE": exe("pond", 14336),
+      "BRICKS.EXE": exe("bricks", 38211), "JUNGLE.EXE": exe("jungle", 61440), "PALACE.EXE": exe("palace", 88064), "SNAKE.EXE": exe("snake", 12800), "PADDLE.EXE": exe("paddle", 9216), "SIEGE.EXE": exe("siege", 17408), "POND.EXE": exe("pond", 14336), "GIRDER.EXE": exe("girder", 24576),
       "README.TXT": f("SILICON HALL GAMES SHELF\n\nBRICKS   - break every brick. Arrow keys / mouse.\nJUNGLE   - Jungle Run. Swing on vines, mind the crocs.\nPALACE   - Palace Escape. Ledges, guards, potions.\nSNAKE    - eat, grow, don't bite yourself.\nPADDLE   - paddle tennis, 1P vs CPU or 2P. First to 11.\nSIEGE    - Lunar Siege. Hold the line against the waves.\n\nType the name of a game to play. Esc returns to DOS."),
     }),
     MUSEUM: d({
